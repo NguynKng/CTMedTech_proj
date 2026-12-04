@@ -43,7 +43,8 @@ test('an existing incomplete record explains why it cannot be printed', async ({
 test('direct valid report URLs and page titles work after refreshing', async ({ page }) => {
   await page.goto('/reports/BGT-001~2026-11-20~1')
   await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
-  await expect(page.getByRole('banner')).toHaveCount(0)
+  await expect(page.getByRole('banner')).toHaveCount(1)
+  await expect(page.getByText('Báo cáo chưa được bác sĩ duyệt.', { exact: true })).toBeVisible()
   await expect(page).toHaveTitle('Bao-cao-BGT-001')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
@@ -59,7 +60,7 @@ test('an empty print batch explains how to recover', async ({ page }) => {
   await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'needs-review.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'In tất cả báo cáo sẵn sàng (0)' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'In báo cáo đã duyệt (0)' })).toBeDisabled()
   // Exercise the route guard while retaining the in-memory batch.
   await page.evaluate(() => {
     window.history.pushState({}, '', '/print')
@@ -84,10 +85,10 @@ test('a lost upload session never opens a sample report with the same client cod
   await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'same-code.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
-  const reportLink = page.getByRole('link', { name: 'Xem báo cáo' })
-  expect(await reportLink.getAttribute('href')).not.toBe('/reports/BGT-001~2026-11-20~1')
-  await reportLink.click()
-  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
+  const reviewLink = page.getByRole('link', { name: 'Xem và duyệt' })
+  expect(await reviewLink.getAttribute('href')).not.toBe('/records/BGT-001~2026-11-20~1')
+  await reviewLink.click()
+  await expect(page.getByRole('heading', { name: 'BGT-001', exact: true })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Không tìm thấy báo cáo', exact: true })).toBeVisible()
 })

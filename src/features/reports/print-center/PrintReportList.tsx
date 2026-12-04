@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { formatAge, formatCount, formatDate, round1 } from '@/lib/format'
 import type { LabRecord } from '@/types/lab'
 
@@ -10,9 +11,10 @@ interface PrintReportListProps {
   onActive: (index: number) => void
   onToggle: (id: string) => void
   onToggleAll: () => void
+  pendingCount?: number
 }
 
-export function PrintReportList({ records, activeId, included, onActive, onToggle, onToggleAll }: PrintReportListProps) {
+export function PrintReportList({ records, activeId, included, onActive, onToggle, onToggleAll, pendingCount = 0 }: PrintReportListProps) {
   const [search, setSearch] = useState('')
   const all = useRef<HTMLInputElement>(null)
   const active = useRef<HTMLButtonElement>(null)
@@ -20,6 +22,7 @@ export function PrintReportList({ records, activeId, included, onActive, onToggl
   useEffect(() => { active.current?.scrollIntoView({ block: 'nearest' }) }, [activeId, search])
   const filtered = records.filter(record => record.clientCode.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
   return <nav className="print-report-list" aria-label="Danh sách báo cáo sẽ in">
+    {pendingCount > 0 && <p className="print-pending-note">{formatCount(pendingCount)} báo cáo chờ duyệt không có trong danh sách in. <Link to="/?status=ready" className="text-link">Mở danh sách chờ duyệt</Link></p>}
     <div className="print-list-tools">
       <label className="search-field"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Tìm mã khách trong báo cáo" placeholder="Tìm mã khách…" value={search} onChange={event => setSearch(event.target.value)} /></label>
       <label className="print-select-all"><input ref={all} type="checkbox" checked={included.size === records.length} onChange={onToggleAll} />Chọn tất cả ({formatCount(included.size)}/{formatCount(records.length)})</label>

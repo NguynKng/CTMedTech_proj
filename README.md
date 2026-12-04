@@ -16,9 +16,10 @@ Lệnh này cài các dependency và chạy Vite. Mở địa chỉ Local đư�
 
 1. **Trang chủ là danh sách hồ sơ**, hiển thị sẵn dữ liệu hư cấu từ `lab_batch.csv`, có nhãn **Dữ liệu mẫu**. Danh sách có trạng thái, lý do, bộ lọc và ô tìm mã khách. Bấm thẻ tổng quan cũng lọc theo trạng thái.
 2. Bấm **Nhập tệp kết quả** để mở trang `/upload`. Chọn/kéo thả tệp `.csv` tối đa 10 MB rồi bấm **Nhập dữ liệu**; ứng dụng quay về trang chủ với danh sách từ tệp vừa nhập. Có thể bấm **Quay lại danh sách** để hủy mà vẫn giữ danh sách hiện tại.
-3. Hồ sơ chưa sẵn sàng có **Xem chi tiết** để đối chiếu số liệu gốc và đơn vị chuẩn. Sửa ở tệp nguồn rồi nhập lại; ứng dụng không tự sửa kết quả.
-4. Chọn **Xem báo cáo** ở hồ sơ sẵn sàng, sau đó **In / Lưu PDF**. Chọn khổ **A4**, tỷ lệ **100%**, tắt header/footer của trình duyệt. CSS đã đặt lề 10 mm và bố cục in riêng.
-5. Nút **In tất cả báo cáo sẵn sàng** mở tất cả báo cáo đủ điều kiện; mỗi người nằm trên một trang riêng.
+3. **Màn hình bác sĩ** (`/records/:recordId`): bấm **Xem và duyệt** ở hồ sơ sẵn sàng, hoặc **Xem chi tiết** ở hồ sơ chưa sẵn sàng. Màn hình hiện giá trị và đơn vị gốc, giá trị quy đổi, miền hợp lý, đánh giá từng chỉ số, kết quả tính, các cờ trao đổi với bác sĩ và bản xem trước báo cáo. Có nút ‹ › (phím `[` `]` hoặc `J` `K`) để chuyển giữa các hồ sơ trong bộ lọc hiện tại. Hồ sơ chưa sẵn sàng phải sửa ở tệp nguồn rồi nhập lại; ứng dụng không tự sửa kết quả.
+4. **Duyệt báo cáo**: duyệt từng hồ sơ trên màn hình bác sĩ, hoặc chọn nhiều hồ sơ trong danh sách rồi bấm **Duyệt N hồ sơ**. Sau khi duyệt có thông báo kèm **Hoàn tác**, và có thể **Bỏ duyệt**. Trạng thái duyệt chỉ nằm trong bộ nhớ phiên; nhập tệp mới hoặc tải lại trang sẽ xóa trạng thái này.
+5. Báo cáo chưa duyệt vẫn xem được nhưng **không in được** (nút in bị khóa, bản in chỉ hiện dòng “Báo cáo chưa được duyệt”). Với báo cáo đã duyệt, bấm **In / Lưu PDF**, chọn khổ **A4**, tỷ lệ **100%** và tắt header/footer của trình duyệt. CSS đã đặt lề 10 mm và bố cục in riêng.
+6. Nút **In báo cáo đã duyệt** (hoặc mục **In báo cáo** trên header) mở trang in chỉ gồm các báo cáo đã duyệt, tối đa 50 báo cáo mỗi phần; mỗi người nằm trên một trang riêng.
 
 Tệp gốc có **8 bản ghi**, không phải 12 hồ sơ minh họa trong mockup:
 
@@ -61,6 +62,7 @@ src/
   data/              lab_batch.csv mẫu hư cấu
   features/
     records/         Trang danh sách và các component liên quan
+    review/          Màn hình bác sĩ: số liệu gốc, quy đổi và nút duyệt
     upload/          Trang nhập và chọn tệp
     reports/         Trang báo cáo và các component báo cáo / A4
   hooks/             Hook dùng chung
@@ -75,7 +77,7 @@ tests/               Test luồng ứng dụng và routing bằng Playwright
 
 Chi tiết: [cấu trúc code](docs/ARCHITECTURE.md), [bảng routing](docs/ROUTING.md), [tài liệu và mockup](docs/README.md). Import dùng alias `@/` trỏ đến `src/`.
 
-Các URL chính: `/`, `/upload`, `/reports/:recordId`, `/print`, `/404`. `/records` chuyển về trang chủ. URL không hợp lệ hiển thị 404 với nút quay lại danh sách / nhập tệp mới.
+Các URL chính: `/`, `/upload`, `/records/:recordId`, `/reports/:recordId`, `/print`, `/404`. `/records` chuyển về trang chủ. URL không hợp lệ hiển thị 404 với nút quay lại danh sách / nhập tệp mới.
 
 ## Quy tắc dữ liệu và quyền riêng tư
 
@@ -99,4 +101,17 @@ npm run preview
 
 Thư mục `dist/` là website tĩnh có thể đưa lên hosting. Ứng dụng dùng `BrowserRouter` với URL sạch; hosting cần SPA fallback về `index.html`. Đã kèm `public/_redirects` cho Netlify / Cloudflare Pages; xem [hướng dẫn hosting](docs/ROUTING.md#hosting). Các link `/#/...` của bản trước vẫn được chuyển đến URL mới.
 
-Phạm vi hiện tại hoàn thành luồng bắt buộc. Chưa có quy trình bác sĩ duyệt, AI sinh diễn giải, bản song ngữ hay Docker. Xem [GHI-CHU.md](docs/GHI-CHU.md) để biết các quyết định và cách kiểm tra.
+## Chạy bằng Docker
+
+Cần Docker. Image build bằng Node 22, sau đó chạy bản tĩnh trên Nginx, có SPA fallback và cache dài hạn cho `/assets/`. Nginx tắt access log.
+
+```sh
+docker build -t phenoage-report .
+docker run --rm -p 8080:80 phenoage-report
+```
+
+Mở **http://localhost:8080**. Image không chứa dữ liệu nhập, khóa API hay mật khẩu; dữ liệu vẫn chỉ nằm trong trình duyệt.
+
+## Phạm vi
+
+Đã có luồng bắt buộc, màn hình bác sĩ với bước duyệt trước khi in, và Docker. Chưa có AI sinh diễn giải hay bản song ngữ. Xem [GHI-CHU.md](docs/GHI-CHU.md) để biết các quyết định và cách kiểm tra.

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { approveSample, approveVisibleReady, clientGo } from './helpers'
 
 const [header, ...sampleRows] = readFileSync('src/data/lab_batch.csv', 'utf8').trim().split(/\r?\n/)
 const csv = [header, ...Array.from({ length: 1000 }, (_, index) => {
@@ -57,6 +58,7 @@ for (const browserBack of [false, true]) {
     await page.getByRole('button', { name: 'Sẵn sàng', exact: true }).click()
     await page.getByRole('button', { name: 'Trang sau', exact: true }).click()
     await expect(page).toHaveURL(/status=ready&page=2/)
+    await approveVisibleReady(page)
     await page.getByRole('link', { name: 'Xem báo cáo' }).last().scrollIntoViewIfNeeded()
     const scrollY = await page.evaluate(() => window.scrollY)
     expect(scrollY).toBeGreaterThan(0)
@@ -80,8 +82,14 @@ test('app header remains at the top after scrolling', async ({ page }) => {
 
 test('large ready batches open parts with at most fifty reports', async ({ page }) => {
   await importLargeBatch(page)
-  await page.getByRole('button', { name: /In tất cả báo cáo sẵn sàng/ }).click()
-  await expect(page.getByRole('dialog', { name: 'In báo cáo sẵn sàng' })).toBeVisible()
+  await clientGo(page, '/?status=ready&size=50')
+  await expect(page.getByRole('row')).toHaveCount(51)
+  for (let index = 1; index <= 3; index++) {
+    await approveVisibleReady(page)
+    if (index < 3) await page.getByRole('button', { name: 'Trang sau', exact: true }).click()
+  }
+  await page.getByRole('button', { name: 'In báo cáo đã duyệt (150)', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: 'In báo cáo đã duyệt' })).toBeVisible()
   expect(await page.locator('.print-parts li').count()).toBeGreaterThan(1)
   await page.locator('.print-parts li').nth(1).getByRole('button', { name: 'Mở để in' }).click()
   await expect(page).toHaveURL(/\/print\?part=2$/)
@@ -98,7 +106,7 @@ test('large ready batches open parts with at most fifty reports', async ({ page 
 })
 
 test('two selected ready records print exactly two reports', async ({ page }) => {
-  await page.goto('/')
+  await approveSample(page)
   await page.getByRole('checkbox', { name: 'Chọn BGT-001', exact: true }).check()
   await page.getByRole('checkbox', { name: 'Chọn BGT-003', exact: true }).check()
   await expect(page.getByText('Đã chọn 2 hồ sơ', { exact: true })).toBeVisible()
@@ -217,7 +225,8 @@ test('CSV imports also work when the browser does not support workers', async ({
 
 test('report numbers stay final in print and respect reduced motion on screen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/reports/BGT-001~2026-11-20~1')
+  await approveSample(page)
+  await clientGo(page, '/reports/BGT-001~2026-11-20~1')
   await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.age-values .print-number')).toHaveText(['58,6', '48,4'])
@@ -234,7 +243,7 @@ test('the lazy report route has a real loading skeleton', async ({ page }) => {
     await gate
     await route.continue()
   })
-  await page.goto('/')
+  await approveSample(page)
   await page.getByRole('link', { name: 'Xem báo cáo' }).first().click()
   try {
     await expect(page.getByRole('main', { name: 'Đang tải báo cáo', exact: true })).toBeVisible()
@@ -248,7 +257,7 @@ test('browser printing includes every selected report even during preparation', 
     window.requestAnimationFrame = () => 0
     window.cancelAnimationFrame = () => {}
   })
-  await page.goto('/')
+  await approveSample(page)
   await page.getByRole('checkbox', { name: 'Chọn BGT-001', exact: true }).check()
   await page.getByRole('checkbox', { name: 'Chọn BGT-003', exact: true }).check()
   await page.getByRole('button', { name: 'In 2 báo cáo', exact: true }).click()

@@ -20,9 +20,13 @@ interface RecordFiltersProps {
   selectionCount: number
   onClearSelection: () => void
   onPrintSelection: () => void
+  approvedCount: number
+  selectedApprovedCount: number
+  selectedPendingCount: number
+  onApproveSelection: () => void
 }
 
-export function RecordFilters({ filter, onFilter, search, onSearch, total, counts, onPrint, selectionCount, onClearSelection, onPrintSelection }: RecordFiltersProps) {
+export function RecordFilters({ filter, onFilter, search, onSearch, total, counts, onPrint, selectionCount, onClearSelection, onPrintSelection, approvedCount, selectedApprovedCount, selectedPendingCount, onApproveSelection }: RecordFiltersProps) {
   const tabs = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (window.matchMedia('(max-width: 640px)').matches) {
@@ -36,7 +40,7 @@ export function RecordFilters({ filter, onFilter, search, onSearch, total, count
     </div>
     <div className="flex flex-1 flex-wrap items-center justify-end gap-3">
       <label className="search-field"><Search size={18} aria-hidden="true" /><input type="search" value={search} onChange={event => onSearch(event.target.value)} placeholder="Tìm mã khách…" aria-label="Tìm mã khách" /></label>
-      <div className="print-toolbar">{selectionCount ? <><span>Đã chọn {formatCount(selectionCount)} hồ sơ</span><Button onClick={onClearSelection}>Bỏ chọn</Button><Button variant="primary" onClick={onPrintSelection}>In {formatCount(selectionCount)} báo cáo</Button></> : <Button variant="primary" onClick={onPrint} disabled={!counts.ready} className="whitespace-nowrap">In tất cả báo cáo sẵn sàng ({formatCount(counts.ready)})</Button>}</div>
+      <div className="print-toolbar">{selectionCount ? <><span>Đã chọn {formatCount(selectionCount)} hồ sơ</span><Button onClick={onClearSelection}>Bỏ chọn</Button>{selectedPendingCount > 0 && <Button onClick={onApproveSelection}>Duyệt {formatCount(selectedPendingCount)} hồ sơ</Button>}<Button variant="primary" disabled={!selectedApprovedCount} onClick={onPrintSelection}>In {formatCount(selectedApprovedCount)} báo cáo</Button></> : <>{counts.ready > approvedCount && <Button variant="text" onClick={() => onFilter('ready')}>{formatCount(counts.ready - approvedCount)} hồ sơ chờ duyệt</Button>}<Button variant="primary" onClick={onPrint} disabled={!approvedCount} title={!approvedCount ? 'Chưa có báo cáo nào được duyệt' : undefined} className="whitespace-nowrap">In báo cáo đã duyệt ({formatCount(approvedCount)})</Button></>}</div>
     </div>
   </div>
 }

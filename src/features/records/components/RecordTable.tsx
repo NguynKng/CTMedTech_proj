@@ -6,13 +6,14 @@ import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Button } from '@/components/ui/Button'
 import { formatCount, formatDate } from '@/lib/format'
 import type { LabRecord } from '@/types/lab'
-import { reportPath } from '@/app/router/paths'
+import { reportPath, reviewPath } from '@/app/router/paths'
+import { ApprovalTag } from '@/components/ui/ApprovalTag'
 import { MAX_PRINT_BATCH } from '@/features/reports/print'
 import { reasonSummary } from '../reason'
 
 interface RecordTableProps {
   records: LabRecord[]
-  onDetails: (record: LabRecord) => void
+  isApproved: (id: string) => boolean
   selectedIds: string[]
   onSelection: (ids: string[]) => void
   onReset: () => void
@@ -21,7 +22,7 @@ interface RecordTableProps {
   pageSize: number
 }
 
-export function RecordTable({ records, onDetails, selectedIds, onSelection, onReset, footer, tableRef, pageSize }: RecordTableProps) {
+export function RecordTable({ records, isApproved, selectedIds, onSelection, onReset, footer, tableRef, pageSize }: RecordTableProps) {
   const location = useLocation()
   const checkbox = useRef<HTMLInputElement>(null)
   const ready = records.filter(record => record.status === 'ready')
@@ -41,9 +42,9 @@ export function RecordTable({ records, onDetails, selectedIds, onSelection, onRe
             <td className="selection-cell">{record.status === 'ready' && <label className="checkbox-target" title={capped ? 'Tối đa 50 báo cáo mỗi lần in' : undefined}><input type="checkbox" checked={checked} disabled={capped} aria-label={`Chọn ${record.clientCode}`} onChange={() => onSelection(checked ? selectedIds.filter(id => id !== record.id) : [...selectedIds, record.id])} /></label>}</td>
             <td className="code-cell font-medium">{record.clientCode || 'Chưa có mã'}</td>
             <td className="date-cell">{formatDate(record.sampleDate)}</td>
-            <td className="status-cell"><StatusBadge status={record.status} /></td>
+            <td className="status-cell"><span className="record-status-tags"><StatusBadge status={record.status} />{record.status === 'ready' && <ApprovalTag approved={isApproved(record.id)} />}</span></td>
             <td className="reason-cell">{record.issues.length ? <span className="reason-content" title={record.issues.map(issue => issue.message).join(' ')}><span className="reason-text">{reason.text}</span>{reason.extra > 0 && <span className="reason-count text-muted">(+{formatCount(reason.extra)})</span>}</span> : '—'}</td>
-            <td className="action-cell text-right whitespace-nowrap">{record.status === 'ready' ? <Link to={reportPath(record.id)} state={{ from: location.pathname + location.search, fromIndex: window.history.state?.idx }} className="report-link">Xem báo cáo <ArrowRight size={17} aria-hidden="true" /></Link> : <button onClick={() => onDetails(record)} className="text-link text-muted">Xem chi tiết</button>}</td>
+            <td className="action-cell text-right whitespace-nowrap"><Link to={record.status === 'ready' && isApproved(record.id) ? reportPath(record.id) : reviewPath(record.id)} state={{ from: location.pathname + location.search, fromIndex: window.history.state?.idx }} className="report-link">{record.status !== 'ready' ? 'Xem chi tiết' : isApproved(record.id) ? 'Xem báo cáo' : 'Xem và duyệt'} <ArrowRight size={17} aria-hidden="true" /></Link></td>
           </tr>
         })}</tbody>
       </table>

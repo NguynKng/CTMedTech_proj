@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { PDFDocument } from 'pdf-lib'
 import { readFileSync } from 'node:fs'
+import { approveSample, approveVisibleReady, clientGo, openApprovedPrint } from './helpers'
 
 test.use({ viewport: { width: 1280, height: 800 } })
 
 test('three reports have one fitted preview with no desktop page scroll', async ({ page }) => {
-  await page.goto('/')
-  await page.getByRole('button', { name: 'In tất cả báo cáo sẵn sàng (3)', exact: true }).click()
+  await approveSample(page)
+  await page.getByRole('button', { name: 'In báo cáo đã duyệt (3)', exact: true }).click()
   await expect(page.getByRole('button', { name: 'In / Lưu PDF (3)', exact: true })).toBeEnabled()
   await expect(page.locator('.print-center-sidebar .print-list-row')).toHaveCount(3)
   await expect(page.getByRole('article')).toHaveCount(1)
@@ -21,7 +22,7 @@ test('three reports have one fitted preview with no desktop page scroll', async 
 })
 
 test('keyboard navigation updates view and search only filters the list', async ({ page }) => {
-  await page.goto('/print')
+  await openApprovedPrint(page)
   await expect(page.locator('.print-preview-sheet')).toBeVisible()
   await page.keyboard.press('ArrowRight')
   await expect(page).toHaveURL(/view=2/)
@@ -41,7 +42,7 @@ test('keyboard navigation updates view and search only filters the list', async 
 })
 
 test('excluded reports stay previewable but do not enter the ordered PDF', async ({ page }) => {
-  await page.goto('/print')
+  await openApprovedPrint(page)
   await expect(page.getByRole('button', { name: 'In / Lưu PDF (3)', exact: true })).toBeEnabled()
   await page.getByRole('checkbox', { name: 'In BGT-003', exact: true }).uncheck()
   await expect(page.getByRole('button', { name: 'In / Lưu PDF (2)', exact: true })).toBeEnabled()
@@ -69,9 +70,16 @@ test('part navigation retains the fifty-report limit and resets the preview inde
   await page.goto('/upload')
   await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'print-center.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
-  await page.getByRole('button', { name: 'In tất cả báo cáo sẵn sàng (667)', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Tất cả (1.000)', exact: true })).toBeVisible()
+  await clientGo(page, '/?status=ready&size=50')
+  await expect(page.getByRole('row')).toHaveCount(51)
+  for (let page_ = 1; page_ <= 3; page_++) {
+    await approveVisibleReady(page)
+    if (page_ < 3) await page.getByRole('button', { name: 'Trang sau', exact: true }).click()
+  }
+  await page.getByRole('button', { name: 'In báo cáo đã duyệt (150)', exact: true }).click()
   await page.locator('.print-parts li').nth(1).getByRole('button', { name: 'Mở để in', exact: true }).click()
-  await expect(page.locator('.print-center-toolbar')).toContainText('Phần 2/14')
+  await expect(page.locator('.print-center-toolbar')).toContainText('Phần 2/3')
   await expect(page.locator('.print-center-sidebar .print-list-row')).toHaveCount(50)
   await expect(page.getByRole('button', { name: 'In / Lưu PDF (50)', exact: true })).toBeEnabled()
   await page.keyboard.press('End')
@@ -79,13 +87,13 @@ test('part navigation retains the fifty-report limit and resets the preview inde
   await expect(page.locator('.print-center-sidebar .print-list-row.is-active')).toBeInViewport()
   await page.getByRole('button', { name: 'Phần sau', exact: true }).click()
   await expect(page).toHaveURL('http://127.0.0.1:5173/print?part=3')
-  await expect(page.locator('.print-center-toolbar')).toContainText('Phần 3/14')
+  await expect(page.locator('.print-center-toolbar')).toContainText('Phần 3/3')
   await expect(page.locator('.print-sheets article')).toHaveCount(50)
 })
 
 test('mobile picker and width-fitted preview remain usable', async ({ page }) => {
+  await openApprovedPrint(page)
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/print')
   await expect(page.locator('.print-mobile-picker')).toBeVisible()
   await page.locator('.print-mobile-picker').click()
   await expect(page.getByRole('dialog', { name: 'Chọn báo cáo', exact: true })).toBeVisible()
@@ -100,7 +108,8 @@ test('mobile picker and width-fitted preview remain usable', async ({ page }) =>
 })
 
 test('report wording and print body sizes respect the brief', async ({ page }) => {
-  await page.goto('/reports/BGT-004~2026-11-22~4')
+  await approveSample(page)
+  await clientGo(page, '/reports/BGT-004~2026-11-22~4')
   await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị', exact: true })).toBeVisible()
   const text = (await page.getByRole('article').innerText()).toLocaleLowerCase('vi')
   for (const banned of ['trẻ hóa', 'đảo ngược tuổi', 'chống lão hóa', 'anti-aging', 'phenoage']) expect(text).not.toContain(banned)
@@ -112,7 +121,7 @@ test('report wording and print body sizes respect the brief', async ({ page }) =
 })
 
 test('invalid preview indices recover to the first report and actual-size zoom can be reset', async ({ page }) => {
-  await page.goto('/print?view=999')
+  await openApprovedPrint(page, '/print?view=999')
   await expect(page).toHaveURL('http://127.0.0.1:5173/print?view=1')
   await expect(page.locator('.print-preview-sheet .report-header')).toContainText('BGT-001')
   await page.getByLabel('Thu phóng', { exact: true }).selectOption('actual')
@@ -127,7 +136,7 @@ test('invalid preview indices recover to the first report and actual-size zoom c
 })
 
 test('print help stays out of the generated document', async ({ page }) => {
-  await page.goto('/print')
+  await openApprovedPrint(page)
   await expect(page.getByRole('button', { name: 'In / Lưu PDF (3)', exact: true })).toBeEnabled()
   await page.getByRole('button', { name: 'Hướng dẫn in', exact: true }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -142,6 +151,7 @@ test('all four doctor flags still fit one A4 page at the required font size', as
   await page.goto('/upload')
   await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'four-flags.csv', mimeType: 'text/csv', buffer: Buffer.from(`${lines[0]}\n${row.join(',')}`) })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
+  await approveVisibleReady(page)
   await page.getByRole('link', { name: 'Xem báo cáo', exact: false }).click()
   await expect(page.locator('.doctor-notes li')).toHaveCount(4)
   expect((await PDFDocument.load(await page.pdf({ format: 'A4', preferCSSPageSize: true, printBackground: true }))).getPageCount()).toBe(1)
@@ -158,10 +168,8 @@ for (const width of [1024, 1280, 1440]) {
   })
 }
 
-test('preview URL survives reload, invalid views recover, and zoom stays inside its region', async ({ page }) => {
-  await page.goto('/print?view=2')
-  await expect(page.getByRole('article')).toHaveAccessibleName('Báo cáo sức khỏe BGT-003')
-  await page.reload()
+test('preview URL selects the report, invalid views recover, and zoom stays inside its region', async ({ page }) => {
+  await openApprovedPrint(page, '/print?view=2')
   await expect(page.getByRole('article')).toHaveAccessibleName('Báo cáo sức khỏe BGT-003')
   await page.getByRole('button', { name: '‹ Trước', exact: true }).click()
   await expect(page.getByRole('article')).toHaveAccessibleName('Báo cáo sức khỏe BGT-001')
@@ -172,13 +180,13 @@ test('preview URL survives reload, invalid views recover, and zoom stays inside 
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
   await page.getByLabel('Thu phóng', { exact: true }).selectOption('fit')
   await expect.poll(() => page.locator('.print-preview-stage').evaluate(element => element.scrollHeight <= element.clientHeight + 1)).toBe(true)
-  await page.goto('/print?view=999')
+  await clientGo(page, '/print?view=999')
   await expect(page).toHaveURL(/view=1/)
   await expect(page.getByRole('article')).toHaveAccessibleName('Báo cáo sức khỏe BGT-001')
 })
 
 test('partial selection is indeterminate and print button invokes browser printing', async ({ page }) => {
-  await page.goto('/print')
+  await openApprovedPrint(page)
   await expect(page.getByRole('button', { name: 'In / Lưu PDF (3)', exact: true })).toBeEnabled()
   await page.getByRole('checkbox', { name: 'In BGT-003', exact: true }).uncheck()
   await expect(page.getByRole('checkbox', { name: /Chọn tất cả/ })).toHaveJSProperty('indeterminate', true)

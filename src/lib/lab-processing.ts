@@ -21,13 +21,17 @@ export function parseNumericValue(value: string): number | null {
   return Number.isFinite(number) ? number : null
 }
 
-export function getDoctorFlags(values: Partial<NormalizedBiomarkers>): string[] {
-  const flags: string[] = []
-  if (values.albumin !== undefined && values.albumin < 35) flags.push('Albumin thấp, nên trao đổi với bác sĩ.')
-  if (values.glucose !== undefined && values.glucose >= 7) flags.push('Đường huyết cao, nên trao đổi với bác sĩ điều trị.')
-  if (values.crp !== undefined && values.crp > 5) flags.push('Chỉ số viêm tăng, nên đo lại sau 2–4 tuần.')
-  if (values.rdw_pct !== undefined && values.rdw_pct >= 14.5) flags.push('Bác sĩ nên xem lại công thức máu.')
+export function getDoctorFlagDetails(values: Partial<NormalizedBiomarkers>): { key: BiomarkerKey; message: string }[] {
+  const flags: { key: BiomarkerKey; message: string }[] = []
+  if (values.albumin !== undefined && values.albumin < 35) flags.push({ key: 'albumin', message: 'Albumin thấp, nên trao đổi với bác sĩ.' })
+  if (values.glucose !== undefined && values.glucose >= 7) flags.push({ key: 'glucose', message: 'Đường huyết cao, nên trao đổi với bác sĩ điều trị.' })
+  if (values.crp !== undefined && values.crp > 5) flags.push({ key: 'crp', message: 'Chỉ số viêm tăng, nên đo lại sau 2–4 tuần.' })
+  if (values.rdw_pct !== undefined && values.rdw_pct >= 14.5) flags.push({ key: 'rdw_pct', message: 'Bác sĩ nên xem lại công thức máu.' })
   return flags
+}
+
+export function getDoctorFlags(values: Partial<NormalizedBiomarkers>): string[] {
+  return getDoctorFlagDetails(values).map(detail => detail.message)
 }
 
 export function parseLabCsv(text: string): RawLabRow[] {

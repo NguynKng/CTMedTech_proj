@@ -1,0 +1,12 @@
+node_modules
+dist
+output
+tmp
+test-results
+playwright-report
+.git
+.claude
+.env
+.env.*
+*.log
+docs

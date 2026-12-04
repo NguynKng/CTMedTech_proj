@@ -12,9 +12,9 @@ import { HealthReport } from '../components/HealthReport'
 import { PrintReportList } from './PrintReportList'
 import { PrintPreview } from './PrintPreview'
 
-interface PrintCenterProps { records: LabRecord[]; part?: number; parts: number; selected: boolean }
+interface PrintCenterProps { records: LabRecord[]; part?: number; parts: number; selected: boolean; pendingCount?: number }
 
-export function PrintCenter({ records, part, parts, selected }: PrintCenterProps) {
+export function PrintCenter({ records, part, parts, selected, pendingCount = 0 }: PrintCenterProps) {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -70,7 +70,7 @@ export function PrintCenter({ records, part, parts, selected }: PrintCenterProps
     else next.add(id)
     return next
   })
-  const listProps = { records, activeId: record.id, included, onActive, onToggle: toggle, onToggleAll: () => setIncluded(included.size === records.length ? new Set() : new Set(records.map(item => item.id))) }
+  const listProps = { pendingCount, records, activeId: record.id, included, onActive, onToggle: toggle, onToggleAll: () => setIncluded(included.size === records.length ? new Set() : new Set(records.map(item => item.id))) }
   const preparing = mounted < records.length || !fontsReady
   const changePart = (next: number) => navigate(`${PATHS.print}?part=${next}`, { replace: true, state: location.state })
 
