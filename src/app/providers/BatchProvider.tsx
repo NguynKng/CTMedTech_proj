@@ -1,7 +1,7 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ImportedBatch } from '../types/lab'
-import { createSampleBatch } from '../lib/sample-batch'
+import type { ImportedBatch } from '@/types/lab'
+import { createSampleBatch } from '@/lib/sample-batch'
 
 interface BatchContextValue {
   batch: ImportedBatch

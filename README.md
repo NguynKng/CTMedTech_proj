@@ -1,6 +1,6 @@
 # PhenoAge Report
 
-Ứng dụng **React + TypeScript + Tailwind CSS** biến tệp xét nghiệm CSV thành danh sách hồ sơ được kiểm tra và báo cáo sức khỏe một trang A4. Giao diện bám theo `mockup-1.png`, `mockup-2.png`, `mockup-3.png` và các token trong `DESIGN.md`.
+Ứng dụng **React + TypeScript + Tailwind CSS** biến tệp xét nghiệm CSV thành danh sách hồ sơ được kiểm tra và báo cáo sức khỏe một trang A4. Giao diện bám theo [bốn mockup](docs/README.md) và các token trong [DESIGN.md](docs/design/DESIGN.md).
 
 ## Chạy bằng một lệnh
 
@@ -44,32 +44,38 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright tự khởi động Vite nếu chưa chạy. Test kiểm tra trang chủ danh sách, điều hướng nhập tệp và quay lại, bộ lọc/tìm kiếm, hộp chi tiết, tệp lỗi, xóa phiên khi tải lại và layout ở 375 / 390 / 768 / 1024 / 1366 / 1440 px. Test cũng xác nhận mỗi báo cáo đúng một trang A4 và bản in hàng loạt có đúng ba trang. Đồng thời tạo:
+Playwright tự khởi động Vite nếu chưa chạy. Test kiểm tra trang chủ danh sách, điều hướng nhập tệp và quay lại, bộ lọc/tìm kiếm, hộp chi tiết, tệp lỗi, xóa phiên khi tải lại và layout ở 375 / 390 / 768 / 1024 / 1366 / 1440 px. Có kiểm tra riêng cho URL trực tiếp, 404, báo cáo không tồn tại, hồ sơ chưa sẵn sàng, bản in trống và link cũ. Test cũng xác nhận mỗi báo cáo đúng một trang A4 và bản in hàng loạt có đúng ba trang. Đồng thời tạo:
 
 - `output/pdf/BGT-001.pdf`, `BGT-003.pdf`, `BGT-004.pdf` và `all-ready.pdf`, từ chính trang báo cáo.
-- Ảnh ba màn hình desktop/mobile tại `output/screenshots/`.
+- Ảnh các màn hình desktop/mobile, gồm trang 404, tại `output/screenshots/`.
 
 Các tệp sinh ra trong `output/` được bỏ qua bởi Git. Có thể đính kèm ba PDF riêng khi nộp bài.
 
 ## Cấu trúc
 
 ```text
+docs/                Đề bài, thiết kế, mockup và tài liệu kỹ thuật
 src/
-  components/
-    layout/          Header và hướng dẫn
-    ui/              Button, Modal, StatusBadge tái sử dụng
-    upload/          Chọn/kéo thả tệp
-    records/         Thẻ tổng quan, bộ lọc, bảng, chi tiết
-    report/          So sánh tuổi, bảng 9 chỉ số, lưu ý bác sĩ, báo cáo
-  context/           BatchContext: phiên dữ liệu trong bộ nhớ
-  lib/               Đọc CSV, quy đổi, kiểm tra, tính tuổi, định dạng, unit test
-  pages/             UploadPage, RecordsPage, ReportPage
-  styles/            Token Tailwind, responsive và print A4
+  app/               Router, đường dẫn tập trung và provider
+  components/        Layout và UI dùng chung
+  data/              lab_batch.csv mẫu hư cấu
+  features/
+    records/         Trang danh sách và các component liên quan
+    upload/          Trang nhập và chọn tệp
+    reports/         Trang báo cáo và các component báo cáo / A4
+  hooks/             Hook dùng chung
+  lib/               CSV, quy đổi, tính tuổi, định dạng và unit test
+  pages/             Trang hệ thống: NotFoundPage
+  styles/            Tailwind, responsive, A4 và trạng thái lỗi
   types/             Kiểu dữ liệu dùng chung
-tests/               Kiểm tra trình duyệt bằng Playwright
+tests/               Test luồng ứng dụng và routing bằng Playwright
 ```
 
 `HealthReport` được dùng lại cho cả báo cáo riêng và in hàng loạt. Các component giao diện nhận dữ liệu/callback qua props; phần tính toán và quy tắc dữ liệu độc lập với React để dễ kiểm thử và tái sử dụng.
+
+Chi tiết: [cấu trúc code](docs/ARCHITECTURE.md), [bảng routing](docs/ROUTING.md), [tài liệu và mockup](docs/README.md). Import dùng alias `@/` trỏ đến `src/`.
+
+Các URL chính: `/`, `/upload`, `/reports/:recordId`, `/print`, `/404`. `/records` chuyển về trang chủ. URL không hợp lệ hiển thị 404 với nút quay lại danh sách / nhập tệp mới.
 
 ## Quy tắc dữ liệu và quyền riêng tư
 
@@ -81,7 +87,7 @@ tests/               Kiểm tra trình duyệt bằng Playwright
 - Ngày không hợp lệ, ngày lấy mẫu trong tương lai và ngày lấy mẫu trước ngày sinh bị chặn. “Ngày hiện tại” theo ngày địa phương trên thiết bị, không hard-code ngày của dữ liệu mẫu.
 - CSV phải có các cột của tệp gốc. Hỗ trợ UTF-8 BOM, CRLF, ô có dấu phẩy được bao bằng dấu nháy, dấu phân cách phẩy/chấm phẩy/tab; cho phép cột bổ sung.
 - Dữ liệu chỉ ở bộ nhớ trình duyệt: không server, không analytics, không localStorage, không gửi dữ liệu đến dịch vụ AI. Font Inter được đóng gói trong ứng dụng.
-- URL chỉ chứa mã khách, ngày lấy mẫu và số thứ tự bản ghi; không có họ tên/số điện thoại. Tải lại trang sẽ xóa dữ liệu tệp đã nhập và hiển thị lại danh sách mẫu; không lưu lại dữ liệu khách.
+- URL chỉ chứa mã khách, ngày lấy mẫu, số thứ tự bản ghi và định danh phiên ngẫu nhiên cho tệp đã nhập; không có họ tên/số điện thoại. Tải lại trang sẽ xóa dữ liệu tệp đã nhập; link báo cáo đã mất phiên hiển thị thông báo không tìm thấy thay vì mở nhầm báo cáo mẫu. Trang chủ hiển thị lại danh sách mẫu.
 - Các miền hợp lý và cờ sử dụng đúng quy tắc của bài thực hành, không phải ngưỡng y khoa thật.
 
 ## Bản production
@@ -91,6 +97,6 @@ npm run build
 npm run preview
 ```
 
-Thư mục `dist/` là website tĩnh có thể đưa lên hosting. Ứng dụng dùng hash routing nên không cần cấu hình rewrite cho các đường dẫn báo cáo.
+Thư mục `dist/` là website tĩnh có thể đưa lên hosting. Ứng dụng dùng `BrowserRouter` với URL sạch; hosting cần SPA fallback về `index.html`. Đã kèm `public/_redirects` cho Netlify / Cloudflare Pages; xem [hướng dẫn hosting](docs/ROUTING.md#hosting). Các link `/#/...` của bản trước vẫn được chuyển đến URL mới.
 
-Phạm vi hiện tại hoàn thành luồng bắt buộc. Chưa có quy trình bác sĩ duyệt, AI sinh diễn giải, bản song ngữ hay Docker. Xem `GHI-CHU.md` để biết các quyết định và cách kiểm tra.
+Phạm vi hiện tại hoàn thành luồng bắt buộc. Chưa có quy trình bác sĩ duyệt, AI sinh diễn giải, bản song ngữ hay Docker. Xem [GHI-CHU.md](docs/GHI-CHU.md) để biết các quyết định và cách kiểm tra.

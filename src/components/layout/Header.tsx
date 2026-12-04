@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Modal } from '../ui/Modal'
+import { Modal } from '@/components/ui/Modal'
+import { PATHS } from '@/app/router/paths'
 
 export function Header() {
   const [helpOpen, setHelpOpen] = useState(false)
   return (
     <>
       <header className="app-header">
-        <Link to="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.5px]" aria-label="PhenoAge Report — danh sách hồ sơ">
+        <Link to={PATHS.home} className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.5px]" aria-label="PhenoAge Report — danh sách hồ sơ">
           <span className="brand-dot" aria-hidden="true" />PhenoAge Report
         </Link>
         <button className="help-link" onClick={() => setHelpOpen(true)}>Hướng dẫn</button>

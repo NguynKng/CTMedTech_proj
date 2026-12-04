@@ -1,8 +1,8 @@
 import { AgeComparison } from './AgeComparison'
 import { BiomarkerTable } from './BiomarkerTable'
 import { DoctorNotes } from './DoctorNotes'
-import { formatDate, localDateKey } from '../../lib/format'
-import type { LabRecord, NormalizedBiomarkers } from '../../types/lab'
+import { formatDate, localDateKey } from '@/lib/format'
+import type { LabRecord, NormalizedBiomarkers } from '@/types/lab'
 
 export function HealthReport({ record }: { record: LabRecord }) {
   if (record.status !== 'ready' || !record.result) return null

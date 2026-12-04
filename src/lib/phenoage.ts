@@ -1,4 +1,4 @@
-import type { AgeResult, NormalizedBiomarkers } from '../types/lab'
+import type { AgeResult, NormalizedBiomarkers } from '@/types/lab'
 
 const DAY_MS = 86_400_000
 

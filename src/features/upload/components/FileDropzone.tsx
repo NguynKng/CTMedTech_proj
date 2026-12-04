@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
-import { Button } from '../ui/Button'
+import { Button } from '@/components/ui/Button'
 
 interface FileDropzoneProps {
   onFile: (file: File) => void

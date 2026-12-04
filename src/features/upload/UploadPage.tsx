@@ -1,17 +1,20 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, CircleAlert, File as FileIcon, LoaderCircle } from 'lucide-react'
-import sampleCsv from '../../lab_batch.csv?raw'
-import sampleUrl from '../../lab_batch.csv?url'
-import { FileDropzone } from '../components/upload/FileDropzone'
-import { Button } from '../components/ui/Button'
-import { useBatch } from '../context/BatchContext'
-import { formatFileSize } from '../lib/format'
-import { processLabCsv } from '../lib/lab-processing'
+import sampleCsv from '@/data/lab_batch.csv?raw'
+import sampleUrl from '@/data/lab_batch.csv?url'
+import { FileDropzone } from '@/features/upload/components/FileDropzone'
+import { Button } from '@/components/ui/Button'
+import { useBatch } from '@/app/providers/BatchProvider'
+import { formatFileSize } from '@/lib/format'
+import { processLabCsv } from '@/lib/lab-processing'
+import { PATHS } from '@/app/router/paths'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const sampleFile = () => new File([sampleCsv], 'lab_batch.csv', { type: 'text/csv' })
 
 export function UploadPage() {
+  usePageTitle('Nhập tệp kết quả · PhenoAge Report')
   const [file, setFile] = useState<File>(sampleFile)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -27,9 +30,13 @@ export function UploadPage() {
     try {
       // Yield a frame so large imports give immediate visual feedback.
       await new Promise(resolve => window.setTimeout(resolve, 80))
-      const records = processLabCsv(await file.text())
+      const importId = crypto.randomUUID()
+      const records = processLabCsv(await file.text()).map(record => ({
+        ...record,
+        id: `${record.id}~${importId}`,
+      }))
       setBatch({ fileName: file.name, source: 'upload', importedAt: new Date(), records })
-      navigate('/')
+      navigate(PATHS.home)
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Không thể đọc tệp. Vui lòng thử lại.')
     } finally { setBusy(false) }
@@ -37,7 +44,7 @@ export function UploadPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="upload-page page-enter">
-      <Link to="/" className="mb-7 inline-flex min-h-9 items-center gap-2 text-sm text-muted hover:text-ink"><ArrowLeft size={16} aria-hidden="true" />Quay lại danh sách</Link>
+      <Link to={PATHS.home} className="mb-7 inline-flex min-h-9 items-center gap-2 text-sm text-muted hover:text-ink"><ArrowLeft size={16} aria-hidden="true" />Quay lại danh sách</Link>
       <h1 className="mb-4 text-center text-[1.65rem] leading-tight font-semibold tracking-[-0.9px] sm:text-[2rem]">Nhập tệp kết quả xét nghiệm</h1>
       <p className="mb-6 text-base leading-relaxed text-muted">Chọn tệp CSV từ phòng xét nghiệm. Hệ thống sẽ kiểm tra từng hồ sơ và cho biết hồ sơ nào sẵn sàng in báo cáo.</p>
       <FileDropzone onFile={selectFile} onError={setError} disabled={busy} />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { calculateAge, calculatePhenoAge, parseDateOnly } from './phenoage'
-import type { NormalizedBiomarkers } from '../types/lab'
+import type { NormalizedBiomarkers } from '@/types/lab'
 
 const bgt001: NormalizedBiomarkers = {
   albumin: 44, creatinine: 70, glucose: 5.2, crp: 1.2,

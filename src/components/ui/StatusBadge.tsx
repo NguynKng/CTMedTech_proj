@@ -1,5 +1,5 @@
 import { Check, CircleAlert, TriangleAlert } from 'lucide-react'
-import type { RecordStatus } from '../../types/lab'
+import type { RecordStatus } from '@/types/lab'
 
 export const STATUS_CONFIG = {
   ready: { label: 'Sẵn sàng', Icon: Check },

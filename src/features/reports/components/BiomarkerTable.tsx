@@ -1,6 +1,6 @@
-import { BIOMARKERS } from '../../lib/biomarkers'
-import { formatNumber } from '../../lib/format'
-import type { NormalizedBiomarkers } from '../../types/lab'
+import { BIOMARKERS } from '@/lib/biomarkers'
+import { formatNumber } from '@/lib/format'
+import type { NormalizedBiomarkers } from '@/types/lab'
 
 export function BiomarkerTable({ values }: { values: NormalizedBiomarkers }) {
   return <section className="report-section">

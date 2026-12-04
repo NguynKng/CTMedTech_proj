@@ -1,4 +1,4 @@
-import type { BiomarkerDefinition } from '../types/lab'
+import type { BiomarkerDefinition } from '@/types/lab'
 
 // Ranges and messages are the exercise's rules, not clinical reference intervals.
 export const BIOMARKERS: readonly BiomarkerDefinition[] = [

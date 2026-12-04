@@ -1,5 +1,5 @@
-import { STATUS_CONFIG } from '../ui/StatusBadge'
-import type { RecordStatus, StatusFilter } from '../../types/lab'
+import { STATUS_CONFIG } from '@/components/ui/StatusBadge'
+import type { RecordStatus, StatusFilter } from '@/types/lab'
 
 interface SummaryCardsProps {
   counts: Record<RecordStatus, number>

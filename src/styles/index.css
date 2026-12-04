@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./recovery.css";
 
 @theme {
   --font-sans: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;

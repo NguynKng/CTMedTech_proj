@@ -1,6 +1,6 @@
-import sampleCsv from '../../lab_batch.csv?raw'
+import sampleCsv from '@/data/lab_batch.csv?raw'
 import { processLabCsv } from './lab-processing'
-import type { ImportedBatch } from '../types/lab'
+import type { ImportedBatch } from '@/types/lab'
 
 export function createSampleBatch(): ImportedBatch {
   return {

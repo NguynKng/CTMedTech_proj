@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { BIOMARKERS, CSV_COLUMNS } from './biomarkers'
 import { classifyRows, getDoctorFlags, parseLabCsv, parseNumericValue, processLabCsv } from './lab-processing'
-import type { RawLabRow } from '../types/lab'
+import type { RawLabRow } from '@/types/lab'
 
-const csv = readFileSync(new URL('../../lab_batch.csv', import.meta.url), 'utf8')
+const csv = readFileSync(new URL('../data/lab_batch.csv', import.meta.url), 'utf8')
 const today = '2026-12-04'
 const base = parseLabCsv(csv)[0]
 const one = (changes: RawLabRow = {}) => classifyRows([{ ...base, ...changes }], today)[0]

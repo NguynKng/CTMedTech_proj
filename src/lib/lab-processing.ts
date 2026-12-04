@@ -2,7 +2,7 @@ import Papa from 'papaparse'
 import { BIOMARKERS, CSV_COLUMNS } from './biomarkers'
 import { formatNumber, localDateKey } from './format'
 import { calculateAge, calculatePhenoAge, parseDateOnly } from './phenoage'
-import type { BiomarkerKey, LabRecord, NormalizedBiomarkers, RawLabRow, RecordIssue } from '../types/lab'
+import type { BiomarkerKey, LabRecord, NormalizedBiomarkers, RawLabRow, RecordIssue } from '@/types/lab'
 
 const UNIT_FACTORS: Partial<Record<BiomarkerKey, Record<string, number>>> = {
   albumin: { 'g/l': 1, 'g/dl': 10 },

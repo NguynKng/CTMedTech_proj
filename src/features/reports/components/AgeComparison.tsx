@@ -1,5 +1,5 @@
-import { formatAge } from '../../lib/format'
-import type { AgeResult } from '../../types/lab'
+import { formatAge } from '@/lib/format'
+import type { AgeResult } from '@/types/lab'
 
 export function AgeComparison({ result }: { result: AgeResult }) {
   const { chronologicalAge, biologicalAge, difference } = result

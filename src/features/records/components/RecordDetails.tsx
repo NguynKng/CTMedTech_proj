@@ -1,9 +1,9 @@
 import { CircleAlert } from 'lucide-react'
-import { Modal } from '../ui/Modal'
-import { StatusBadge } from '../ui/StatusBadge'
-import { BIOMARKERS } from '../../lib/biomarkers'
-import { formatDate, formatNumber } from '../../lib/format'
-import type { LabRecord } from '../../types/lab'
+import { Modal } from '@/components/ui/Modal'
+import { StatusBadge } from '@/components/ui/StatusBadge'
+import { BIOMARKERS } from '@/lib/biomarkers'
+import { formatDate, formatNumber } from '@/lib/format'
+import type { LabRecord } from '@/types/lab'
 
 export function RecordDetails({ record, onClose }: { record: LabRecord; onClose: () => void }) {
   return <Modal title={`Chi tiết hồ sơ ${record.clientCode || 'chưa có mã'}`} onClose={onClose} wide>

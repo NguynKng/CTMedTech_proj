@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react'
-import { Button } from '../ui/Button'
-import type { RecordStatus, StatusFilter } from '../../types/lab'
+import { Button } from '@/components/ui/Button'
+import type { RecordStatus, StatusFilter } from '@/types/lab'
 
 const filters: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'Tất cả' }, { key: 'ready', label: 'Sẵn sàng' },
