@@ -14,8 +14,8 @@ Lệnh này cài các dependency và chạy Vite. Mở địa chỉ Local đư�
 
 ## Sử dụng
 
-1. Trang nhập đã chọn sẵn `lab_batch.csv` hư cấu để thử nhanh. Bấm **Nhập dữ liệu**, hoặc chọn/kéo thả một tệp `.csv` khác, tối đa 10 MB.
-2. Danh sách hiển thị trạng thái, lý do, bộ lọc và ô tìm mã khách. Bấm thẻ tổng quan cũng lọc theo trạng thái.
+1. **Trang chủ là danh sách hồ sơ**, hiển thị sẵn dữ liệu hư cấu từ `lab_batch.csv`, có nhãn **Dữ liệu mẫu**. Danh sách có trạng thái, lý do, bộ lọc và ô tìm mã khách. Bấm thẻ tổng quan cũng lọc theo trạng thái.
+2. Bấm **Nhập tệp kết quả** để mở trang `/upload`. Chọn/kéo thả tệp `.csv` tối đa 10 MB rồi bấm **Nhập dữ liệu**; ứng dụng quay về trang chủ với danh sách từ tệp vừa nhập. Có thể bấm **Quay lại danh sách** để hủy mà vẫn giữ danh sách hiện tại.
 3. Hồ sơ chưa sẵn sàng có **Xem chi tiết** để đối chiếu số liệu gốc và đơn vị chuẩn. Sửa ở tệp nguồn rồi nhập lại; ứng dụng không tự sửa kết quả.
 4. Chọn **Xem báo cáo** ở hồ sơ sẵn sàng, sau đó **In / Lưu PDF**. Chọn khổ **A4**, tỷ lệ **100%**, tắt header/footer của trình duyệt. CSS đã đặt lề 10 mm và bố cục in riêng.
 5. Nút **In tất cả báo cáo sẵn sàng** mở tất cả báo cáo đủ điều kiện; mỗi người nằm trên một trang riêng.
@@ -44,7 +44,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Playwright tự khởi động Vite nếu chưa chạy. Test kiểm tra nhập dữ liệu, bộ lọc/tìm kiếm, hộp chi tiết, tệp lỗi, xóa phiên khi tải lại và layout ở 375 / 390 / 768 / 1024 / 1440 px. Test cũng xác nhận mỗi báo cáo đúng một trang A4 và bản in hàng loạt có đúng ba trang. Đồng thời tạo:
+Playwright tự khởi động Vite nếu chưa chạy. Test kiểm tra trang chủ danh sách, điều hướng nhập tệp và quay lại, bộ lọc/tìm kiếm, hộp chi tiết, tệp lỗi, xóa phiên khi tải lại và layout ở 375 / 390 / 768 / 1024 / 1366 / 1440 px. Test cũng xác nhận mỗi báo cáo đúng một trang A4 và bản in hàng loạt có đúng ba trang. Đồng thời tạo:
 
 - `output/pdf/BGT-001.pdf`, `BGT-003.pdf`, `BGT-004.pdf` và `all-ready.pdf`, từ chính trang báo cáo.
 - Ảnh ba màn hình desktop/mobile tại `output/screenshots/`.
@@ -81,7 +81,7 @@ tests/               Kiểm tra trình duyệt bằng Playwright
 - Ngày không hợp lệ, ngày lấy mẫu trong tương lai và ngày lấy mẫu trước ngày sinh bị chặn. “Ngày hiện tại” theo ngày địa phương trên thiết bị, không hard-code ngày của dữ liệu mẫu.
 - CSV phải có các cột của tệp gốc. Hỗ trợ UTF-8 BOM, CRLF, ô có dấu phẩy được bao bằng dấu nháy, dấu phân cách phẩy/chấm phẩy/tab; cho phép cột bổ sung.
 - Dữ liệu chỉ ở bộ nhớ trình duyệt: không server, không analytics, không localStorage, không gửi dữ liệu đến dịch vụ AI. Font Inter được đóng gói trong ứng dụng.
-- URL chỉ chứa mã khách, ngày lấy mẫu và số thứ tự bản ghi; không có họ tên/số điện thoại. Tải lại trang sẽ xóa phiên và quay về trang nhập.
+- URL chỉ chứa mã khách, ngày lấy mẫu và số thứ tự bản ghi; không có họ tên/số điện thoại. Tải lại trang sẽ xóa dữ liệu tệp đã nhập và hiển thị lại danh sách mẫu; không lưu lại dữ liệu khách.
 - Các miền hợp lý và cờ sử dụng đúng quy tắc của bài thực hành, không phải ngưỡng y khoa thật.
 
 ## Bản production

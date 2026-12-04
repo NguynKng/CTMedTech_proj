@@ -17,11 +17,11 @@ export function ReportPage({ batchPrint = false }: { batchPrint?: boolean }) {
   }, [batchPrint, records[0]?.clientCode])
 
   if (!batch) return <Navigate to="/" replace />
-  if (!records.length) return <Navigate to="/records" replace />
+  if (!records.length) return <Navigate to="/" replace />
 
   return <main id="main-content" tabIndex={-1} className="report-page page-enter">
     <div className="report-actions no-print">
-      <Link to="/records" className="button button-secondary gap-2"><ArrowLeft size={18} aria-hidden="true" />Quay lại danh sách</Link>
+      <Link to="/" className="button button-secondary gap-2"><ArrowLeft size={16} aria-hidden="true" />Quay lại danh sách</Link>
       <Button variant="primary" onClick={async () => { await document.fonts.ready; window.print() }}>In / Lưu PDF{batchPrint ? ` (${records.length})` : ''}</Button>
     </div>
     {batchPrint && <p className="batch-print-note no-print">{records.length} báo cáo sẵn sàng · Mỗi báo cáo được in trên một trang A4 riêng.</p>}

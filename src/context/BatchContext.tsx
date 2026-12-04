@@ -1,17 +1,18 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { ImportedBatch } from '../types/lab'
+import { createSampleBatch } from '../lib/sample-batch'
 
 interface BatchContextValue {
-  batch: ImportedBatch | null
+  batch: ImportedBatch
   setBatch: (batch: ImportedBatch) => void
 }
 
 const BatchContext = createContext<BatchContextValue | null>(null)
 
 export function BatchProvider({ children }: { children: ReactNode }) {
-  // Keep uploaded records in memory only; refreshing clears the batch.
-  const [batch, setBatch] = useState<ImportedBatch | null>(null)
+  // Uploaded records stay in memory; a fresh session shows the fictional sample.
+  const [batch, setBatch] = useState<ImportedBatch>(createSampleBatch)
   return <BatchContext.Provider value={{ batch, setBatch }}>{children}</BatchContext.Provider>
 }
 

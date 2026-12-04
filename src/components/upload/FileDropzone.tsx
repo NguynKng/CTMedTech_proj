@@ -24,9 +24,9 @@ export function FileDropzone({ onFile, onError, disabled = false }: FileDropzone
       onDragOver={event => { event.preventDefault(); if (!disabled) setDragging(true) }}
       onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragging(false) }}
       onDrop={event => { event.preventDefault(); setDragging(false); acceptFile(event.dataTransfer.files) }}>
-      <Upload className="mb-5 text-[#929292]" size={58} strokeWidth={1.6} aria-hidden="true" />
-      <p className="mb-5 text-center text-xl font-medium sm:text-2xl">Kéo thả tệp CSV vào đây hoặc</p>
-      <Button disabled={disabled} className="min-w-40 text-lg" onClick={() => input.current?.click()}>Chọn tệp</Button>
+      <Upload className="mb-4 text-[#929292]" size={42} strokeWidth={1.6} aria-hidden="true" />
+      <p className="mb-4 text-center text-base font-medium sm:text-lg">Kéo thả tệp CSV vào đây hoặc</p>
+      <Button disabled={disabled} className="min-w-32" onClick={() => input.current?.click()}>Chọn tệp</Button>
       <input ref={input} className="sr-only" type="file" accept=".csv,text/csv" aria-label="Chọn tệp CSV"
         disabled={disabled} onChange={event => { acceptFile(event.target.files); event.target.value = '' }} />
     </div>

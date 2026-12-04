@@ -47,6 +47,7 @@ export interface LabRecord {
 
 export interface ImportedBatch {
   fileName: string
-  importedAt: Date
+  source: 'sample' | 'upload'
+  importedAt: Date | null
   records: LabRecord[]
 }

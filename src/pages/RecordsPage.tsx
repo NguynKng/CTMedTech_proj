@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { Upload } from 'lucide-react'
 import { useBatch } from '../context/BatchContext'
 import { SummaryCards } from '../components/records/SummaryCards'
 import { RecordFilters } from '../components/records/RecordFilters'
@@ -23,12 +24,14 @@ export function RecordsPage() {
     (filter === 'all' || record.status === filter) && record.clientCode.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')),
   ) ?? [], [batch, filter, search])
 
-  if (!batch) return <Navigate to="/" replace />
   return <main id="main-content" tabIndex={-1} className="records-page page-enter">
-    <div className="mb-8 flex flex-wrap items-start justify-between gap-5">
-      <div><h1 className="mb-2 text-[2rem] leading-tight font-semibold tracking-[-1.1px] sm:text-[2.5rem]">Danh sách hồ sơ</h1>
-        <p className="text-base leading-relaxed text-muted sm:text-lg">Tệp: {batch.fileName} · {batch.records.length} hồ sơ · nhập lúc {formatImportTime(batch.importedAt)}</p></div>
-      <Link to="/" className="button button-secondary sm:mt-1">Nhập tệp khác</Link>
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div><h1 className="mb-2 text-[1.65rem] leading-tight font-semibold tracking-[-0.8px] sm:text-[1.875rem]">Danh sách hồ sơ</h1>
+        <p className="text-sm leading-relaxed text-muted">
+          {batch.source === 'sample' && <><span className="sample-label">Dữ liệu mẫu</span><span className="mx-2" aria-hidden="true">·</span></>}
+          {batch.fileName} · {batch.records.length} hồ sơ{batch.importedAt && ` · nhập lúc ${formatImportTime(batch.importedAt)}`}
+        </p></div>
+      <Link to="/upload" className="button button-secondary gap-2"><Upload size={16} aria-hidden="true" />Nhập tệp kết quả</Link>
     </div>
     <SummaryCards counts={counts} onSelect={setFilter} />
     <RecordFilters filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} total={batch.records.length} counts={counts} onPrint={() => navigate('/print')} />

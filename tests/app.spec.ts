@@ -1,16 +1,23 @@
 import { expect, test } from '@playwright/test'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { PDFDocument } from 'pdf-lib'
 
 test('CSV to list, filtering, details, report and batch printing', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+  await expect(page.getByText('Dữ liệu mẫu', { exact: true })).toBeVisible()
+  await expect(page.getByRole('row')).toHaveCount(9)
+  await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
+  await expect(page).toHaveURL(/#\/upload$/)
   await expect(page.getByRole('heading', { name: 'Nhập tệp kết quả xét nghiệm' })).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: 'output/screenshots/01-upload-desktop.png', fullPage: true })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
+  await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+  await expect(page.getByText('Dữ liệu mẫu', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('row')).toHaveCount(9)
   await expect(page.getByRole('link', { name: 'Xem báo cáo' })).toHaveCount(3)
   await page.screenshot({ path: 'output/screenshots/02-records-desktop.png', fullPage: true })
@@ -62,21 +69,32 @@ test('upload errors, custom CSV, help, and session reset', async ({ page }) => {
   await page.getByRole('button', { name: 'Hướng dẫn' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Đóng', exact: true }).click()
+  await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
   await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'wrong.txt', mimeType: 'text/plain', buffer: Buffer.from('no') })
   await expect(page.getByRole('alert')).toContainText('.csv')
   await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'empty.csv', mimeType: 'text/csv', buffer: Buffer.from('') })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
   await expect(page.getByRole('alert')).toContainText('trống')
-  await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles('lab_batch.csv')
+  const customCsv = readFileSync('lab_batch.csv', 'utf8').split(/\r?\n/).slice(0, 2).join('\n').replace('BGT-001', 'CHECK-001')
+  await page.getByLabel('Đổi tệp CSV', { exact: true }).setInputFiles({ name: 'custom.csv', mimeType: 'text/csv', buffer: Buffer.from(customCsv) })
   await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'CHECK-001', exact: true })).toBeVisible()
+  await expect(page.getByRole('row')).toHaveCount(2)
+  await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
+  await page.getByRole('link', { name: 'Quay lại danh sách', exact: true }).click()
+  await expect(page.getByRole('cell', { name: 'CHECK-001', exact: true })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Nhập tệp kết quả xét nghiệm' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+  await expect(page.getByText('Dữ liệu mẫu', { exact: true })).toBeVisible()
+  await expect(page.getByRole('cell', { name: 'CHECK-001', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('row')).toHaveCount(9)
 })
 
 test('mobile layouts stay inside viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
+  await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: 'output/screenshots/04-upload-mobile.png', fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -90,10 +108,17 @@ test('mobile layouts stay inside viewport', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-for (const width of [375, 768, 1024]) {
+for (const width of [375, 768, 1024, 1366]) {
   test(`responsive flow at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
+    await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 })
     await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if (width === 1366) {
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: 'output/screenshots/07-home-laptop.png', fullPage: true })
+    }
+    await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Nhập tệp kết quả xét nghiệm' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.getByRole('button', { name: 'Nhập dữ liệu', exact: true }).click()
@@ -104,3 +129,12 @@ for (const width of [375, 768, 1024]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
+
+test('legacy list URL and brand navigation lead to the home list', async ({ page }) => {
+  await page.goto('/#/records')
+  await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+  await expect(page).toHaveURL(/#\/$/)
+  await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
+  await page.getByRole('link', { name: 'PhenoAge Report — danh sách hồ sơ', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+})

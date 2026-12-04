@@ -14,8 +14,9 @@ function AppRoutes() {
     <a href="#main-content" className="skip-link" onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus() }}>Đến nội dung chính</a>
     {!isReport && <Header />}
     <Routes>
-      <Route path="/" element={<UploadPage />} />
-      <Route path="/records" element={<RecordsPage />} />
+      <Route path="/" element={<RecordsPage />} />
+      <Route path="/upload" element={<UploadPage />} />
+      <Route path="/records" element={<Navigate to="/" replace />} />
       <Route path="/reports/:recordId" element={<ReportPage />} />
       <Route path="/print" element={<ReportPage batchPrint />} />
       <Route path="*" element={<Navigate to="/" replace />} />
