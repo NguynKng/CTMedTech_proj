@@ -61,36 +61,36 @@ export function classifyRows(rows: RawLabRow[], today = localDateKey()): LabReco
   return rows.map((raw, index) => {
     const issues: RecordIssue[] = []
     const values: Partial<NormalizedBiomarkers> = {}
-    const addIssue = (kind: RecordIssue['kind'], field: string, message: string) => issues.push({ kind, field, message })
+    const addIssue = (kind: RecordIssue['kind'], field: string, message: string, short = message) => issues.push({ kind, field, message, short })
 
-    if (!raw.client_code) addIssue('missing', 'client_code', 'Thiếu mã khách.')
+    if (!raw.client_code) addIssue('missing', 'client_code', 'Thiếu mã khách.', 'mã khách')
     const birth = parseDateOnly(raw.dob)
     const sample = parseDateOnly(raw.sample_date)
     const current = parseDateOnly(today)
-    if (!raw.dob) addIssue('missing', 'dob', 'Thiếu ngày sinh.')
+    if (!raw.dob) addIssue('missing', 'dob', 'Thiếu ngày sinh.', 'ngày sinh')
     else if (birth === null) addIssue('review', 'dob', 'Ngày sinh không hợp lệ (cần YYYY-MM-DD).')
-    if (!raw.sample_date) addIssue('missing', 'sample_date', 'Thiếu ngày lấy mẫu.')
+    if (!raw.sample_date) addIssue('missing', 'sample_date', 'Thiếu ngày lấy mẫu.', 'ngày lấy mẫu')
     else if (sample === null) addIssue('review', 'sample_date', 'Ngày lấy mẫu không hợp lệ (cần YYYY-MM-DD).')
     if (birth !== null && sample !== null && sample < birth) addIssue('review', 'sample_date', 'Ngày lấy mẫu trước ngày sinh.')
     if (sample !== null && current !== null && sample > current) addIssue('review', 'sample_date', 'Ngày lấy mẫu sau ngày hiện tại.')
     if (birth !== null && current !== null && birth > current) addIssue('review', 'dob', 'Ngày sinh sau ngày hiện tại.')
     if (raw.client_code && raw.sample_date && (duplicateCounts.get(duplicateKey(raw)) ?? 0) > 1) {
-      addIssue('review', 'client_code', 'Trùng mã khách và ngày lấy mẫu trong tệp; cần xác minh các bản ghi trước khi tạo báo cáo.')
+      addIssue('review', 'client_code', 'Trùng mã khách và ngày lấy mẫu trong tệp; cần xác minh các bản ghi trước khi tạo báo cáo.', 'Trùng mã khách và ngày lấy mẫu')
     }
 
     for (const marker of BIOMARKERS) {
       const source = raw[marker.key] ?? ''
       let value = parseNumericValue(source)
-      if (!source) addIssue('missing', marker.key, `Thiếu ${marker.label}.`)
+      if (!source) addIssue('missing', marker.key, `Thiếu ${marker.label}.`, marker.label)
       else if (value === null) {
-        addIssue('review', marker.key, `${marker.label} = “${source}” không phải số đo chính xác; cần xác minh với phòng xét nghiệm.`)
+        addIssue('review', marker.key, `${marker.label} = “${source}” không phải số đo chính xác; cần xác minh với phòng xét nghiệm.`, `${marker.label} “${source}” không phải số đo chính xác`)
       }
       if (marker.unitColumn) {
         const rawUnit = raw[marker.unitColumn] ?? ''
         const factor = UNIT_FACTORS[marker.key]?.[normalizeUnit(rawUnit)]
-        if (!rawUnit) { addIssue('missing', marker.unitColumn, `Thiếu đơn vị ${marker.label}.`); value = null }
+        if (!rawUnit) { addIssue('missing', marker.unitColumn, `Thiếu đơn vị ${marker.label}.`, `đơn vị ${marker.label}`); value = null }
         else if (factor === undefined) {
-          addIssue('review', marker.unitColumn, `Đơn vị ${marker.label} “${rawUnit}” không được hỗ trợ.`)
+          addIssue('review', marker.unitColumn, `Đơn vị ${marker.label} “${rawUnit}” không được hỗ trợ.`, `Đơn vị ${marker.label} “${rawUnit}” không hỗ trợ`)
           value = null
         } else if (value !== null) value *= factor
       }
@@ -98,7 +98,7 @@ export function classifyRows(rows: RawLabRow[], today = localDateKey()): LabReco
         values[marker.key] = value
         // Tiny tolerance protects exact conversion boundaries from float noise.
         if (value < marker.min - 1e-10 || value > marker.max + 1e-10) {
-          addIssue('review', marker.key, `${marker.label} = ${formatNumber(value)} ${marker.unit} nằm ngoài miền hợp lý (${formatNumber(marker.min)}–${formatNumber(marker.max)} ${marker.unit}).`)
+          addIssue('review', marker.key, `${marker.label} = ${formatNumber(value)} ${marker.unit} nằm ngoài miền hợp lý (${formatNumber(marker.min)}–${formatNumber(marker.max)} ${marker.unit}).`, `${marker.label} ${formatNumber(value)} ${marker.unit} ngoài miền ${formatNumber(marker.min)}–${formatNumber(marker.max)}`)
         }
       }
     }

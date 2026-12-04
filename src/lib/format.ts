@@ -6,6 +6,13 @@ export const formatNumber = (value: number) => numberFormatter.format(value)
 export const formatAge = (value: number) => ageFormatter.format(value)
 export const formatCount = (value: number) => countFormatter.format(value)
 
+/** One decimal, with ties rounded away from zero (including negative ages/deltas). */
+export function round1(value: number): number {
+  const scaled = Math.abs(value) * 10
+  const rounded = Math.round(scaled + Number.EPSILON * Math.max(1, scaled)) / 10
+  return rounded === 0 ? 0 : Math.sign(value) * rounded
+}
+
 export function formatDate(value: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || '—'
   const [year, month, day] = value.split('-')

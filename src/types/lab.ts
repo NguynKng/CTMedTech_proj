@@ -22,6 +22,7 @@ export interface RecordIssue {
   kind: 'missing' | 'review'
   field: string
   message: string
+  short?: string
 }
 
 export interface AgeResult {
