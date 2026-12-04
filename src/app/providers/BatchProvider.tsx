@@ -6,14 +6,25 @@ import { createSampleBatch } from '@/lib/sample-batch'
 interface BatchContextValue {
   batch: ImportedBatch
   setBatch: (batch: ImportedBatch) => void
+  selectedRecordIds: string[]
+  setSelectedRecordIds: (ids: string[]) => void
+  printSelection: string[]
+  setPrintSelection: (ids: string[]) => void
 }
 
 const BatchContext = createContext<BatchContextValue | null>(null)
 
 export function BatchProvider({ children }: { children: ReactNode }) {
   // Uploaded records stay in memory; a fresh session shows the fictional sample.
-  const [batch, setBatch] = useState<ImportedBatch>(createSampleBatch)
-  return <BatchContext.Provider value={{ batch, setBatch }}>{children}</BatchContext.Provider>
+  const [batch, updateBatch] = useState<ImportedBatch>(createSampleBatch)
+  const [selectedRecordIds, setSelectedRecordIds] = useState<string[]>([])
+  const [printSelection, setPrintSelection] = useState<string[]>([])
+  function setBatch(next: ImportedBatch) {
+    updateBatch(next)
+    setSelectedRecordIds([])
+    setPrintSelection([])
+  }
+  return <BatchContext.Provider value={{ batch, setBatch, selectedRecordIds, setSelectedRecordIds, printSelection, setPrintSelection }}>{children}</BatchContext.Provider>
 }
 
 export function useBatch() {

@@ -1,8 +1,10 @@
 const numberFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 })
 const ageFormatter = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const countFormatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 })
 
 export const formatNumber = (value: number) => numberFormatter.format(value)
 export const formatAge = (value: number) => ageFormatter.format(value)
+export const formatCount = (value: number) => countFormatter.format(value)
 
 export function formatDate(value: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return value || '—'
