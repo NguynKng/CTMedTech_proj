@@ -7,7 +7,7 @@ import type { LabRecord } from '../../types/lab'
 interface RecordTableProps { records: LabRecord[]; onDetails: (record: LabRecord) => void }
 
 export function RecordTable({ records, onDetails }: RecordTableProps) {
-  return <div className="table-container">
+  return <div className="table-container" role="region" aria-label="Bảng hồ sơ, có thể cuộn ngang trên màn hình nhỏ" tabIndex={0}>
     <table className="record-table">
       <caption className="sr-only">Danh sách hồ sơ xét nghiệm và kết quả kiểm tra dữ liệu</caption>
       <thead><tr><th scope="col">Mã khách</th><th scope="col">Ngày lấy mẫu</th><th scope="col">Trạng thái</th><th scope="col">Lý do</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>

@@ -33,6 +33,7 @@ export function RecordsPage() {
     <SummaryCards counts={counts} onSelect={setFilter} />
     <RecordFilters filter={filter} onFilter={setFilter} search={search} onSearch={setSearch} total={batch.records.length} counts={counts} onPrint={() => navigate('/print')} />
     <RecordTable records={filtered} onDetails={setSelected} />
+    <p className="mt-3 text-sm text-muted sm:hidden">Vuốt ngang bảng để xem trạng thái và mở báo cáo.</p>
     <p className="mt-4 text-sm text-muted" role="status" aria-live="polite">Hiển thị {filtered.length} / {batch.records.length} hồ sơ</p>
     {selected && <RecordDetails record={selected} onClose={() => setSelected(null)} />}
   </main>

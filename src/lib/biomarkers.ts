@@ -5,7 +5,7 @@ export const BIOMARKERS: readonly BiomarkerDefinition[] = [
   { key: 'albumin', label: 'Albumin', unit: 'g/L', unitColumn: 'albumin_unit', min: 20, max: 60, description: 'Protein chính trong máu, phản ánh dinh dưỡng và chức năng gan.' },
   { key: 'creatinine', label: 'Creatinine', unit: 'µmol/L', unitColumn: 'creatinine_unit', min: 20, max: 1000, description: 'Cho biết thận lọc chất thải tốt đến đâu.' },
   { key: 'glucose', label: 'Glucose (đường huyết)', unit: 'mmol/L', unitColumn: 'glucose_unit', min: 2, max: 30, description: 'Lượng đường trong máu lúc đói.' },
-  { key: 'crp', label: 'CRP', unit: 'mg/L', unitColumn: 'crp_unit', min: 0.1, max: 300, description: 'Chỉ số phản ánh tình trạng viêm trong cơ thể.' },
+  { key: 'crp', label: 'CRP', unit: 'mg/L', unitColumn: 'crp_unit', min: 0.1, max: 300, description: 'Cho biết mức độ viêm trong cơ thể.' },
   { key: 'lymph_pct', label: 'Tỷ lệ lympho', unit: '%', min: 1, max: 80, description: 'Một loại bạch cầu giúp chống nhiễm trùng.' },
   { key: 'mcv_fl', label: 'MCV', unit: 'fL', min: 50, max: 130, description: 'Kích thước trung bình của hồng cầu.' },
   { key: 'rdw_pct', label: 'RDW', unit: '%', min: 9, max: 30, description: 'Độ đồng đều về kích thước hồng cầu.' },
