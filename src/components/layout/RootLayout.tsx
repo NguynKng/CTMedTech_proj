@@ -1,13 +1,15 @@
-import { useEffect } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Navigate, Outlet, ScrollRestoration, useLocation, useNavigationType } from 'react-router-dom'
 import { PATHS } from '@/app/router/paths'
 
 export function RootLayout() {
   const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
+  const previousPath = useRef<string | null>(null)
   useEffect(() => {
-    window.scrollTo(0, 0)
-    document.getElementById('main-content')?.focus({ preventScroll: true })
-  }, [pathname])
+    if (previousPath.current !== pathname && navigationType !== 'POP') document.getElementById('main-content')?.focus({ preventScroll: true })
+    previousPath.current = pathname
+  }, [pathname, navigationType])
 
   // Keep links from the previous HashRouter version working without a reload.
   if (pathname === PATHS.home && /^#\/(?!\/)/.test(hash)) {
@@ -20,5 +22,6 @@ export function RootLayout() {
       document.getElementById('main-content')?.focus()
     }}>Đến nội dung chính</a>
     <Outlet />
+    <ScrollRestoration getKey={location => location.pathname + location.search} />
   </>
 }

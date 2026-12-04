@@ -1,7 +1,7 @@
-import { BrowserRouter } from 'react-router-dom'
+import { RouterProvider } from 'react-router-dom'
 import { BatchProvider } from './providers/BatchProvider'
-import { AppRouter } from './router/AppRouter'
+import { router } from './router/AppRouter'
 
 export default function App() {
-  return <BrowserRouter><BatchProvider><AppRouter /></BatchProvider></BrowserRouter>
+  return <BatchProvider><RouterProvider router={router} /></BatchProvider>
 }

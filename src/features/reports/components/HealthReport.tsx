@@ -4,7 +4,7 @@ import { DoctorNotes } from './DoctorNotes'
 import { formatDate, localDateKey } from '@/lib/format'
 import type { LabRecord, NormalizedBiomarkers } from '@/types/lab'
 
-export function HealthReport({ record }: { record: LabRecord }) {
+export function HealthReport({ record, animate = false }: { record: LabRecord; animate?: boolean }) {
   if (record.status !== 'ready' || !record.result) return null
   return <article className="report-sheet" aria-label={`Báo cáo sức khỏe ${record.clientCode}`}>
     <header className="report-header">
@@ -13,7 +13,7 @@ export function HealthReport({ record }: { record: LabRecord }) {
     </header>
     <h1 className="report-title">Báo cáo tuổi sinh học của bạn</h1>
     {record.fullName && <p className="report-patient">Anh/Chị: <span>{record.fullName}</span></p>}
-    <AgeComparison result={record.result} />
+    <AgeComparison result={record.result} animate={animate} />
     <BiomarkerTable values={record.values as NormalizedBiomarkers} />
     <DoctorNotes flags={record.flags} />
     <footer className="report-footer">

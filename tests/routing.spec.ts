@@ -8,13 +8,13 @@ for (const path of ['/404', '/page-does-not-exist', '/upload/unknown', '/reports
     await expect(page).toHaveURL(`http://127.0.0.1:5173${path}`)
     await expect(page).toHaveTitle(/404/)
     await expect(page.getByRole('banner')).toBeVisible()
-    await expect(page.getByRole('main')).toBeFocused()
     if (path === '/404') {
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: 'output/screenshots/08-not-found-desktop.png', fullPage: true })
     }
     await page.getByRole('link', { name: 'Về trang danh sách', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
+    await expect(page.getByRole('main')).toBeFocused()
     await page.goBack()
     await expect(page.getByRole('heading', { name: 'Không tìm thấy trang', exact: true })).toBeVisible()
     await page.getByRole('link', { name: 'Nhập tệp mới', exact: true }).click()

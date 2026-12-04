@@ -1,7 +1,8 @@
 import { formatAge } from '@/lib/format'
 import type { AgeResult } from '@/types/lab'
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber'
 
-export function AgeComparison({ result }: { result: AgeResult }) {
+export function AgeComparison({ result, animate = false }: { result: AgeResult; animate?: boolean }) {
   const { chronologicalAge, biologicalAge, difference } = result
   const low = Math.floor((Math.min(chronologicalAge, biologicalAge) - 8) / 10) * 10
   const high = Math.max(low + 40, Math.ceil((Math.max(chronologicalAge, biologicalAge) + 8) / 10) * 10)
@@ -12,8 +13,8 @@ export function AgeComparison({ result }: { result: AgeResult }) {
 
   return <section className="age-comparison" aria-label="So sánh tuổi theo năm sinh và tuổi sinh học">
     <div className="age-values">
-      <div><h2>Tuổi theo năm sinh:</h2><p>{formatAge(chronologicalAge)}</p></div>
-      <div><h2>Tuổi sinh học ước tính:</h2><p>{formatAge(biologicalAge)}</p></div>
+      <div><h2>Tuổi theo năm sinh:</h2><p>{animate ? <AnimatedNumber value={chronologicalAge} format={formatAge} decimals={1} /> : formatAge(chronologicalAge)}</p></div>
+      <div><h2>Tuổi sinh học ước tính:</h2><p>{animate ? <AnimatedNumber value={biologicalAge} format={formatAge} decimals={1} /> : formatAge(biologicalAge)}</p></div>
     </div>
     <div className="age-scale" role="img" aria-label={`Tuổi theo năm sinh ${formatAge(chronologicalAge)}; tuổi sinh học ước tính ${formatAge(biologicalAge)}.`}>
       <div className="age-axis" />
