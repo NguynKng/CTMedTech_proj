@@ -35,4 +35,25 @@ Dữ liệu cung cấp cho Codex trong phiên phát triển gồm PDF đề bài
 
 ## 4. Nếu có thêm một ngày
 
-Ưu tiên luồng bác sĩ duyệt trước khi in, kiểm tra đa trình duyệt/máy in, và thử nghiệm độ dễ đọc với người trên 50 tuổi. Sau đó bổ sung kiểm tra CSV lớn bằng Web Worker và đối chiếu công thức với một bản triển khai độc lập khác. AI diễn giải chỉ nên bổ sung khi kiểm soát được nguồn của từng con số và nội dung được bác sĩ rà soát.
+Luồng bác sĩ duyệt trước khi in, Docker và xử lý CSV lớn bằng Web Worker đã có trong bản nộp. Một ngày tiếp theo sẽ dành cho hai phần:
+
+### Báo cáo song ngữ Việt – Anh
+
+- Tách toàn bộ chữ của báo cáo (tiêu đề, tên và giải thích 9 chỉ số, các cờ, lời nhắn cuối trang) thành hai bộ từ điển `vi` / `en` có kiểu TypeScript, để thiếu một câu là build báo lỗi. Không cần thêm thư viện i18n.
+- Bác sĩ chọn ngôn ngữ cho từng báo cáo ở màn hình duyệt; trang in giữ ngôn ngữ đã chọn. Số và ngày định dạng theo ngôn ngữ (`71,4` / `71.4`).
+- Bản tiếng Anh tuân theo cùng quy tắc: xưng hô lịch sự, không tên công thức, không “anti-aging / reverse aging”, không chẩn đoán. Test quét từ cấm cho cả hai ngôn ngữ.
+- Câu tiếng Anh thường dài hơn, nên Playwright kiểm tra lại mỗi báo cáo tiếng Anh vẫn đúng một trang A4 với chữ thân ≥ 12pt.
+
+### Diễn giải bằng AI chạy cục bộ (Ollama)
+
+- Dùng **Ollama** chạy trên máy hoặc server nội bộ (ví dụ model 7–8B như Qwen 2.5 hoặc Llama 3.1), để dữ liệu sức khỏe không rời khỏi hạ tầng của phòng khám và không cần khóa API.
+- Chạy chung bằng `docker compose`: thêm service `ollama`, Nginx chuyển `/api/ai` sang `ollama:11434`. Trình duyệt chỉ gọi cùng domain nên không cần backend riêng, không lo CORS.
+- AI chỉ viết **đoạn diễn giải ngắn** từ những gì ứng dụng đã tính: tuổi theo năm sinh, tuổi sinh học, chênh lệch, các chỉ số và cờ. Không gửi họ tên, số điện thoại hay mã khách; AI không tính lại hay suy đoán số liệu.
+- Kiểm soát đầu ra:
+  - prompt cố định, yêu cầu trả JSON theo schema;
+  - mọi con số xuất hiện trong câu trả lời phải khớp số đã tính;
+  - lọc từ cấm và câu mang tính chẩn đoán hoặc hứa hẹn;
+  - sai bất kỳ điều kiện nào, hoặc Ollama không chạy, thì dùng lại văn bản mẫu hiện tại.
+- Đoạn AI hiện ở màn hình bác sĩ dưới dạng **bản nháp**: bác sĩ sửa hoặc bỏ, và chỉ đi vào báo cáo khi bác sĩ bấm duyệt. Có thể viết song ngữ bằng cùng cơ chế.
+
+Sau hai phần trên: kiểm tra in trên nhiều trình duyệt và máy in, và thử độ dễ đọc của báo cáo với người trên 50 tuổi.
