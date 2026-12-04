@@ -11,7 +11,7 @@ export function HealthReport({ record, animate = false }: { record: LabRecord; a
       <div className="clinic-name"><span className="brand-dot" aria-hidden="true" />Phòng khám Sức khỏe Chủ động</div>
       <p>Mã khách: {record.clientCode} · Ngày lấy mẫu: {formatDate(record.sampleDate)} · Ngày in: {formatDate(localDateKey())}</p>
     </header>
-    <h1 className="report-title">Báo cáo tuổi sinh học của bạn</h1>
+    <h1 className="report-title">Báo cáo tuổi sinh học của Anh/Chị</h1>
     {record.fullName && <p className="report-patient">Anh/Chị: <span>{record.fullName}</span></p>}
     <AgeComparison result={record.result} animate={animate} />
     <BiomarkerTable values={record.values as NormalizedBiomarkers} />

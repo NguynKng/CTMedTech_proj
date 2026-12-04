@@ -89,7 +89,6 @@
 .report-actions { position: sticky; top: 0; z-index: 40; margin: -16px -24px 18px; padding: 12px 24px; background: white; border-bottom: 1px solid var(--color-line); }
 .report-actions-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; max-width: 816px; margin: auto; }
 .report-stack { display: grid; gap: 32px; }
-.batch-print-note { margin: 0 auto 16px; max-width: 816px; font-size: 14px; color: var(--color-muted); }
 .report-sheet { width: 100%; max-width: 816px; margin: 0 auto; padding: 24px; border: 1px solid var(--color-line); background: #fff; box-shadow: 0 4px 20px #00000007; }
 .report-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #c7c7c7; padding-bottom: 16px; }
 .clinic-name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; letter-spacing: -0.45px; }
@@ -190,31 +189,33 @@
   .report-sheet:last-child { break-after: auto; }
   .report-header { gap: 5px; padding-bottom: 8px; }
   .clinic-name { font-size: 12pt; }
-  .report-header > p { font-size: 9pt; }
-  .report-title { margin-top: 12px; font-size: 23pt; }
-  .report-patient { margin-bottom: 10px; font-size: 12pt; }
-  .age-comparison { padding: 10px 14px; }
-  .age-values h2 { min-height: 0; font-size: 12pt; }
-  .age-values p { font-size: 32pt; }
-  .age-scale { height: 75px; margin-top: 8px; margin-bottom: 2px; }
-  .age-axis { top: 42px; }
-  .age-range { top: 37px; }
-  .age-tick { top: 36px; }
-  .marker-dot { top: 35px; }
-  .age-insight { font-size: 12pt; padding: 6px 8px; }
-  .report-section { margin-top: 14px; }
+  .report-header > p { font-size: 11pt; }
+  .report-title { margin: 8px 0 7px; font-size: 23pt; }
+  .report-patient { margin-bottom: 8px; font-size: 12pt; }
+  .age-comparison { padding: 8px 14px; }
+  .age-values h2 { min-height: 0; font-size: 12pt; line-height: 1.35; }
+  .age-values p { margin-top: 2px; font-size: 30pt; }
+  .age-scale { height: 64px; margin-top: 4px; margin-bottom: 0; }
+  .age-axis { top: 38px; }
+  .age-range { top: 33px; }
+  .age-tick { top: 32px; font-size: 12pt; line-height: 1.1; }
+  .age-tick > span { height: 10px; margin-bottom: 3px; }
+  .marker-dot { top: 31px; }
+  .marker-label { padding: 3px 8px; font-size: 12pt; line-height: 1.1; }
+  .age-insight { font-size: 12pt; line-height: 1.35; padding: 6px 8px; }
+  .report-section { margin-top: 8px; }
   .report-section-heading { margin-bottom: 9px; font-size: 16pt; }
-  .biomarker-table { font-size: 12pt; line-height: 1.3; }
-  .biomarker-table th, .biomarker-table td { padding: 5px 10px; }
+  .biomarker-table { font-size: 12pt; line-height: 1.25; }
+  .biomarker-table th, .biomarker-table td { padding: 3px 10px; }
   .biomarker-table th:first-child { width: 25%; }
   .biomarker-table th:nth-child(2) { width: 26%; }
   .doctor-notes { gap: 5px; padding: 10px 14px; font-size: 12pt; line-height: 1.4; }
-  .report-footer { margin-top: 12px; padding-top: 8px; font-size: 10pt; }
+  .report-footer { margin-top: 12px; padding-top: 8px; font-size: 12pt; line-height: 1.35; }
   .report-header, .age-comparison, .report-section, .report-footer, tr { break-inside: avoid; }
 }
 
 /* Records retain a ten-row body area without adding semantic filler rows. */
-.record-card { --row-h: 56px; scroll-margin-top: 72px; }
+.record-card { --row-h: 64px; scroll-margin-top: 72px; }
 .record-table-area { position: relative; min-height: calc(var(--reserved-rows, 10) * var(--row-h) + 56px); }
 .record-table thead tr { height: 56px; }
 .record-table tbody td { height: var(--row-h); padding-block: 7px; }
@@ -223,7 +224,7 @@
 .checkbox-target input { width: 16px; height: 16px; accent-color: var(--color-ink); }
 .code-cell, .date-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reason-content { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.reason-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reason-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
 .reason-count { flex-shrink: 0; }
 .action-cell .report-link, .action-cell button { min-height: 40px; align-content: center; }
 .record-empty { position: absolute; top: 56px; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; color: var(--color-muted); }
@@ -261,9 +262,6 @@
 .print-number { display: none; }
 .import-status { min-height: 20px; margin-top: 10px; text-align: center; color: var(--color-muted); font-size: 14px; line-height: 20px; }
 
-@media screen {
-  .batch-report-stack .report-sheet { aspect-ratio: 210 / 297; }
-}
 
 @media (max-width: 1200px) { .pager-word { display: none; } }
 @media (min-width: 641px) and (max-width: 1024px) {
@@ -315,4 +313,119 @@
   .animated-number, .animated-number + .sr-only { display: none !important; }
   .print-number { display: inline; }
   .report-placeholder { display: none; }
+}
+
+/* Print center */
+.print-center { background: var(--color-canvas-soft); }
+.print-center-ui { display: flex; flex-direction: column; height: 100dvh; }
+.print-center-toolbar { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 16px; min-height: 64px; margin: 0; padding: 10px 20px; }
+.print-center-heading, .print-center-actions, .print-part-buttons { display: flex; align-items: center; gap: 12px; }
+.print-center-heading h1 { font-size: 16px; font-weight: 500; white-space: nowrap; }
+.print-part-buttons { gap: 4px; }
+.print-part-buttons .button { width: 40px; padding: 0; }
+.print-center-actions { font-size: 14px; }
+.print-center-actions .button { gap: 8px; white-space: nowrap; }
+.print-included-count, .print-help { color: var(--color-muted); white-space: nowrap; }
+.print-help { min-height: 40px; }
+.print-center-progress { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; appearance: none; border: 0; background: var(--color-line); }
+.print-center-progress::-webkit-progress-bar { background: var(--color-line); }
+.print-center-progress::-webkit-progress-value { background: var(--color-ink); }
+.print-center-progress::-moz-progress-bar { background: var(--color-ink); }
+.print-center-body { display: grid; grid-template-columns: 320px minmax(0, 1fr); flex: 1; min-height: 0; }
+.print-center-sidebar { min-height: 0; border-right: 1px solid var(--color-line); background: white; }
+.print-report-list { display: flex; flex-direction: column; height: 100%; min-height: 0; font-size: 14px; }
+.print-list-tools { padding: 16px 12px 8px; border-bottom: 1px solid var(--color-line); }
+.print-list-tools .search-field { max-width: none; }
+.print-select-all { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 12px; cursor: pointer; }
+.print-report-list input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--color-ink); flex-shrink: 0; }
+.print-list-rows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.print-list-row { display: flex; align-items: center; padding: 4px 8px 4px 2px; border-left: 2px solid transparent; border-bottom: 1px solid var(--color-line); }
+.print-list-row.is-active { background: var(--color-canvas-soft); border-left-color: var(--color-ink); }
+.print-list-row.is-excluded { color: var(--color-muted); }
+.print-list-row > button { flex: 1; min-width: 0; min-height: 60px; padding: 6px 4px; text-align: left; border-radius: 4px; }
+.print-list-row > button:hover { background: #ededed; }
+.print-row-title, .print-row-detail { display: block; }
+.print-row-title { font-weight: 500; line-height: 1.5; }
+.print-row-detail { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; line-height: 1.5; color: var(--color-muted); }
+.print-row-flags { display: inline-flex; align-items: center; gap: 5px; }
+.print-row-flags > span { width: 6px; height: 6px; border-radius: 50%; background: #a56800; }
+.print-list-empty { padding: 24px 12px; color: var(--color-muted); text-align: center; }
+.print-mobile-picker { display: none; }
+.print-preview { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.print-excluded-banner { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 36px; padding: 4px 12px; font-size: 14px; color: var(--color-muted); }
+.print-preview-stage { display: flex; justify-content: center; align-items: center; flex: 1; min-height: 0; min-width: 0; padding: 16px; overflow: hidden; }
+.print-scaled-page { position: relative; flex-shrink: 0; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.print-preview-sheet { position: absolute; top: 0; left: 0; width: 210mm; height: 297mm; padding: 10mm; transform-origin: top left; background: white; }
+.print-preview-sheet .report-sheet { width: 100%; max-width: none; height: 100%; padding: 0; border: 0; box-shadow: none; font-size: 12pt; }
+.print-preview-sheet .report-header { gap: 5px; padding-bottom: 8px; }
+.print-preview-sheet .clinic-name { font-size: 12pt; }
+.print-preview-sheet .report-header > p { font-size: 11pt; }
+.print-preview-sheet .report-title { margin: 8px 0 7px; font-size: 23pt; }
+.print-preview-sheet .report-patient { margin-bottom: 8px; font-size: 12pt; }
+.print-preview-sheet .age-comparison { padding: 8px 14px; }
+.print-preview-sheet .age-values h2 { min-height: 0; padding: 0; font-size: 12pt; line-height: 1.35; }
+.print-preview-sheet .age-values p { margin-top: 2px; font-size: 30pt; }
+.print-preview-sheet .age-scale { height: 64px; margin: 4px 24px 0; }
+.print-preview-sheet .age-axis { top: 38px; }
+.print-preview-sheet .age-range { top: 33px; }
+.print-preview-sheet .age-tick { top: 32px; font-size: 12pt; line-height: 1.1; }
+.print-preview-sheet .age-tick > span { height: 10px; margin-bottom: 3px; }
+.print-preview-sheet .marker-dot { top: 31px; }
+.print-preview-sheet .marker-label { padding: 3px 8px; font-size: 12pt; line-height: 1.1; }
+.print-preview-sheet .age-insight { font-size: 12pt; line-height: 1.35; padding: 6px 8px; }
+.print-preview-sheet .report-section { margin-top: 8px; }
+.print-preview-sheet .report-section-heading { margin-bottom: 9px; font-size: 16pt; }
+.print-preview-sheet .biomarker-table { font-size: 12pt; line-height: 1.25; }
+.print-preview-sheet .biomarker-table thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.print-preview-sheet .biomarker-table tbody tr { display: table-row; padding: 0; }
+.print-preview-sheet .biomarker-table th, .print-preview-sheet .biomarker-table td { padding: 3px 10px; font-size: inherit; border-bottom: 1px solid #e5e5e5; }
+.print-preview-sheet .biomarker-table th:first-child { width: 25%; }
+.print-preview-sheet .biomarker-table th:nth-child(2) { width: 26%; }
+.print-preview-sheet .biomarker-table td:nth-child(2) { border-right: 1px solid #e5e5e5; white-space: normal; }
+.print-preview-sheet .biomarker-table td:nth-child(3) { color: inherit; line-height: inherit; }
+.print-preview-sheet .biomarker-table tr:last-child > * { border-bottom: 0; }
+.print-preview-sheet .doctor-notes { gap: 5px; padding: 10px 14px; font-size: 12pt; line-height: 1.4; }
+.print-preview-sheet .report-footer { margin-top: 12px; padding-top: 8px; font-size: 12pt; line-height: 1.35; }
+.print-preview.is-actual .print-preview-stage { display: block; overflow: auto; }
+.print-preview.is-actual .print-scaled-page { margin: 0 auto; }
+.print-preview-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; flex-shrink: 0; gap: 8px 16px; padding: 8px 16px 12px; font-size: 14px; }
+.print-preview-navigation { display: flex; align-items: center; gap: 16px; }
+.print-zoom select { min-height: 40px; padding: 0 8px; background: white; border: 1px solid var(--color-line); border-radius: 6px; }
+#print-keyboard-hint { width: 100%; text-align: center; color: var(--color-muted); }
+.print-sheets { display: none; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .print-center-body { grid-template-columns: 260px minmax(0, 1fr); }
+  .print-center-toolbar { gap: 8px; padding-inline: 12px; }
+  .print-center-heading, .print-center-actions { gap: 8px; }
+  .print-center-heading { flex-wrap: wrap; }
+  .print-center-heading h1 { width: 100%; }
+  .print-included-count { display: none; }
+  .print-preview-navigation { gap: 8px; }
+}
+@media (max-width: 767px) {
+  .print-center-ui { height: auto; min-height: 100dvh; }
+  .print-center-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px 12px; }
+  .print-center-toolbar > .button { justify-self: start; padding-inline: 8px; }
+  .print-center-actions { grid-column: 2; grid-row: 1; }
+  .print-center-actions .button { padding-inline: 8px; }
+  .print-center-heading { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; gap: 8px; }
+  .print-included-count { display: none; }
+  .print-help { position: absolute; right: 12px; bottom: 10px; font-size: 14px; }
+  .print-center-body { display: flex; flex-direction: column; }
+  .print-center-sidebar { display: none; }
+  .print-mobile-picker { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin: 12px 16px 0; padding: 8px 12px; border: 1px solid var(--color-line); border-radius: 6px; background: white; font-size: 14px; }
+  .print-preview-stage { flex: none; }
+  .print-preview-footer { gap: 8px; }
+  .print-preview-navigation { gap: 8px; }
+  .print-preview-navigation .button { padding-inline: 8px; }
+  .print-zoom select { min-height: 44px; }
+  .print-center .modal:has(.print-report-list) { position: fixed; top: auto; bottom: 0; width: 100%; max-width: none; max-height: 85dvh; margin: 0; border-radius: 12px 12px 0 0; }
+  .print-center .modal:has(.print-report-list) .modal-panel { padding: 16px; border-radius: 12px 12px 0 0; }
+  .modal .print-report-list { height: 60dvh; }
+}
+@media print {
+  .print-center-ui { display: none !important; }
+  .print-center .modal { display: none !important; }
+  .print-center { margin: 0; padding: 0; background: white; }
+  .print-sheets { display: block; }
 }

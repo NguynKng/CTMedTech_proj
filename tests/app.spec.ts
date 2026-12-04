@@ -44,7 +44,7 @@ test('CSV to list, filtering, details, report and batch printing', async ({ page
   for (const code of codes) {
     const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: code, exact: true }) })
     await row.getByRole('link', { name: 'Xem báo cáo' }).click()
-    await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của bạn' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     if (code === 'BGT-001') {
       await expect(page.getByText('48,4', { exact: true }).first()).toBeVisible()
@@ -58,7 +58,7 @@ test('CSV to list, filtering, details, report and batch printing', async ({ page
     await page.getByRole('link', { name: 'Quay lại danh sách' }).click()
   }
   await page.getByRole('button', { name: 'In tất cả báo cáo sẵn sàng (3)' }).click()
-  await expect(page.getByRole('article')).toHaveCount(3)
+  await expect(page.locator('.print-sheets article')).toHaveCount(3)
   const batchPdf = await page.pdf({ path: 'output/pdf/all-ready.pdf', format: 'A4', printBackground: true, preferCSSPageSize: true })
   expect((await PDFDocument.load(batchPdf)).getPageCount()).toBe(3)
   expect(errors).toEqual([])
@@ -103,7 +103,7 @@ test('mobile layouts stay inside viewport', async ({ page }) => {
   await page.screenshot({ path: 'output/screenshots/05-records-mobile.png', fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await page.getByRole('link', { name: 'Xem báo cáo' }).first().click()
-  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của bạn' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
   await page.screenshot({ path: 'output/screenshots/06-report-mobile.png', fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
@@ -125,7 +125,7 @@ for (const width of [375, 768, 1024, 1366]) {
     await expect(page.getByRole('heading', { name: 'Danh sách hồ sơ' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await page.getByRole('link', { name: 'Xem báo cáo' }).first().click()
-    await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của bạn' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }

@@ -8,6 +8,7 @@ import { formatCount, formatDate } from '@/lib/format'
 import type { LabRecord } from '@/types/lab'
 import { reportPath } from '@/app/router/paths'
 import { MAX_PRINT_BATCH } from '@/features/reports/print'
+import { reasonSummary } from '../reason'
 
 interface RecordTableProps {
   records: LabRecord[]
@@ -35,12 +36,13 @@ export function RecordTable({ records, onDetails, selectedIds, onSelection, onRe
         <tbody>{records.map(record => {
           const checked = selectedIds.includes(record.id)
           const capped = !checked && selectedIds.length >= MAX_PRINT_BATCH
+          const reason = reasonSummary(record)
           return <tr key={record.id}>
             <td className="selection-cell">{record.status === 'ready' && <label className="checkbox-target" title={capped ? 'Tối đa 50 báo cáo mỗi lần in' : undefined}><input type="checkbox" checked={checked} disabled={capped} aria-label={`Chọn ${record.clientCode}`} onChange={() => onSelection(checked ? selectedIds.filter(id => id !== record.id) : [...selectedIds, record.id])} /></label>}</td>
             <td className="code-cell font-medium">{record.clientCode || 'Chưa có mã'}</td>
             <td className="date-cell">{formatDate(record.sampleDate)}</td>
             <td className="status-cell"><StatusBadge status={record.status} /></td>
-            <td className="reason-cell">{record.issues.length ? <span className="reason-content"><span className="reason-text" title={record.issues.map(issue => issue.message).join(' ')}>{record.issues[0].message}</span>{record.issues.length > 1 && <span className="reason-count text-muted">(+{formatCount(record.issues.length - 1)})</span>}</span> : '—'}</td>
+            <td className="reason-cell">{record.issues.length ? <span className="reason-content" title={record.issues.map(issue => issue.message).join(' ')}><span className="reason-text">{reason.text}</span>{reason.extra > 0 && <span className="reason-count text-muted">(+{formatCount(reason.extra)})</span>}</span> : '—'}</td>
             <td className="action-cell text-right whitespace-nowrap">{record.status === 'ready' ? <Link to={reportPath(record.id)} state={{ from: location.pathname + location.search, fromIndex: window.history.state?.idx }} className="report-link">Xem báo cáo <ArrowRight size={17} aria-hidden="true" /></Link> : <button onClick={() => onDetails(record)} className="text-link text-muted">Xem chi tiết</button>}</td>
           </tr>
         })}</tbody>

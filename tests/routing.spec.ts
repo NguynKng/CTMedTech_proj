@@ -42,11 +42,11 @@ test('an existing incomplete record explains why it cannot be printed', async ({
 
 test('direct valid report URLs and page titles work after refreshing', async ({ page }) => {
   await page.goto('/reports/BGT-001~2026-11-20~1')
-  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của bạn' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
   await expect(page.getByRole('banner')).toHaveCount(0)
   await expect(page).toHaveTitle('Bao-cao-BGT-001')
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của bạn' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
   await page.getByRole('link', { name: 'Quay lại danh sách', exact: true }).click()
   await expect(page).toHaveTitle('Danh sách hồ sơ · PhenoAge Report')
   await page.getByRole('link', { name: 'Nhập tệp kết quả', exact: true }).click()
@@ -87,7 +87,7 @@ test('a lost upload session never opens a sample report with the same client cod
   const reportLink = page.getByRole('link', { name: 'Xem báo cáo' })
   expect(await reportLink.getAttribute('href')).not.toBe('/reports/BGT-001~2026-11-20~1')
   await reportLink.click()
-  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của bạn' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Báo cáo tuổi sinh học của Anh/Chị' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Không tìm thấy báo cáo', exact: true })).toBeVisible()
 })
