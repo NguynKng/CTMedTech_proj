@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter Variable', 'Helvetica Neue', Arial, sans-serif;
+  --color-primary: #3ecf8e;
+  --color-primary-deep: #24b47e;
+  --color-ink: #171717;
+  --color-muted: #707070;
+  --color-line: #dfdfdf;
+  --color-canvas-soft: #fafafa;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: #fff; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; min-width: 320px; }
+  button, a, input { -webkit-tap-highlight-color: transparent; }
+  button, a { touch-action: manipulation; }
+  button:not(:disabled), a { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  button, a, input { outline-offset: 4px; }
+  :focus-visible { outline: 2px solid var(--color-primary-deep); }
+  button, a { transition: background-color 150ms, border-color 150ms, color 150ms; }
+  ::selection { background: #c4f5df; }
+  main:focus { outline: none; }
+}
+
+@layer components {
+  .app-header { @apply flex min-h-[68px] items-center justify-between gap-4 border-b border-line px-6 sm:px-10; }
+  .brand-dot { @apply inline-block h-3.5 w-3.5 shrink-0 rounded-full bg-primary; }
+  .help-link { @apply min-h-11 px-1 text-base text-muted hover:text-ink; }
+  .button { @apply inline-flex min-h-11 items-center justify-center rounded-md border px-5 py-2.5 text-base leading-normal font-medium; }
+  .button-primary { @apply border-primary bg-primary text-ink hover:border-primary-deep hover:bg-primary-deep disabled:border-line disabled:bg-line disabled:text-muted; }
+  .button-secondary { @apply border-[#c7c7c7] bg-white text-ink shadow-[0_1px_2px_#00000004] hover:border-[#aaa] hover:bg-canvas-soft disabled:opacity-50; }
+  .button-text { @apply border-transparent bg-transparent text-muted hover:text-ink; }
+  .text-link { @apply underline decoration-1 underline-offset-4 hover:text-ink disabled:opacity-50; }
+  .icon-button { @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-canvas-soft hover:text-ink; }
+  .upload-page { @apply mx-auto max-w-[976px] px-6 pt-16 pb-16 sm:px-10 sm:pt-[clamp(72px,11vh,124px)]; }
+  .file-dropzone { @apply flex min-h-[264px] flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#d3d3d3] p-7 transition-colors; }
+  .file-dropzone.is-dragging { @apply border-primary-deep bg-[#f0fdf7]; }
+  .error-banner { @apply flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm leading-relaxed text-red-800; }
+  .records-page { @apply mx-auto max-w-[1536px] px-5 pt-10 pb-16 sm:px-10 lg:px-12; }
+  .summary-card { @apply flex items-center gap-5 rounded-xl border border-line p-6 text-left hover:border-[#b8b8b8] hover:bg-canvas-soft; }
+  .summary-icon { @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-full; }
+  .status-ready { @apply bg-[#e3fbe8] text-[#166534]; }
+  .status-missing { @apply bg-[#fff5e3] text-[#945600]; }
+  .status-review { @apply bg-[#ffebeb] text-[#a12222]; }
+  .status-badge { @apply inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm leading-5 whitespace-nowrap; }
+  .record-toolbar { @apply mt-10 mb-7 flex flex-wrap items-center justify-between gap-x-7 gap-y-5; }
+  .record-tabs { @apply flex max-w-full items-stretch gap-5 overflow-x-auto; }
+  .record-tab { @apply min-h-12 shrink-0 border-b-2 border-transparent px-1 pt-2 pb-3 text-base whitespace-nowrap text-muted hover:text-ink; }
+  .record-tab.active { @apply border-primary-deep font-semibold text-ink; }
+  .search-field { @apply flex min-h-11 min-w-44 flex-1 items-center gap-2.5 rounded-md border border-line px-3 text-[#929292] focus-within:border-primary-deep; }
+  .search-field input { @apply min-w-0 flex-1 border-0 bg-transparent py-2 text-base text-ink outline-none placeholder:text-[#929292]; }
+  .search-field input:focus-visible { outline: none; }
+  .table-container { @apply overflow-x-auto rounded-xl border border-line; }
+  .record-table { @apply w-full border-collapse text-left text-base; min-width: 900px; }
+  .record-table thead { @apply bg-[#f6f6f6]; }
+  .record-table th { @apply border-b border-line px-6 py-4 font-semibold; }
+  .record-table td { @apply border-b border-line px-6 py-[17px] align-middle; }
+  .record-table tr:last-child td { @apply border-b-0; }
+  .record-table tbody tr { @apply transition-colors hover:bg-canvas-soft; }
+  .record-table th:nth-child(1) { width: 12%; }
+  .record-table th:nth-child(2) { width: 15%; }
+  .record-table th:nth-child(3) { width: 19%; }
+  .record-table th:last-child { width: 15%; }
+  .reason-cell { @apply text-[15px] leading-relaxed; }
+  .report-link { @apply inline-flex items-center gap-2 underline underline-offset-4 hover:text-[#18794e]; }
+  .modal { @apply fixed inset-0 m-auto w-[calc(100%-32px)] max-w-xl overflow-visible rounded-2xl border border-line bg-white p-0 text-ink shadow-[0_16px_64px_#00000020]; }
+  .modal::backdrop { background: #17171759; backdrop-filter: blur(3px); }
+  .modal-wide { @apply max-w-3xl; }
+  .modal-panel { @apply max-h-[85dvh] overflow-y-auto rounded-2xl p-6 sm:p-8; }
+  .help-steps { @apply list-decimal space-y-5 pl-5; }
+  .help-steps li { @apply pl-2 leading-relaxed; }
+  .help-steps strong { @apply font-medium; }
+  .help-steps p { @apply mt-1 text-sm leading-relaxed text-muted; }
+  .detail-table { @apply w-full min-w-[480px] text-left text-sm; }
+  .detail-table thead { @apply bg-canvas-soft; }
+  .detail-table th, .detail-table td { @apply border-b border-line px-4 py-3; }
+  .detail-table th { @apply font-medium; }
+  .detail-table tr:last-child td, .detail-table tr:last-child th { @apply border-b-0; }
+  .skip-link { @apply fixed top-3 left-3 z-50 -translate-y-32 rounded-md bg-ink px-4 py-3 text-white focus:translate-y-0; }
+}
+
+/* The report is a reusable document component, shared by single and batch printing. */
+.report-page { min-height: 100vh; padding: 16px 24px 32px; background: #fafafa; }
+.report-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 936px; margin: 0 auto 22px; }
+.report-stack { display: grid; gap: 32px; }
+.batch-print-note { margin: 0 auto 20px; max-width: 936px; font-size: 14px; color: var(--color-muted); }
+.report-sheet { width: 100%; max-width: 936px; margin: 0 auto; padding: 28px 30px 30px; border: 1px solid var(--color-line); background: #fff; box-shadow: 0 4px 20px #00000007; }
+.report-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #c7c7c7; padding-bottom: 20px; }
+.clinic-name { display: flex; align-items: center; gap: 9px; font-size: 17px; font-weight: 600; letter-spacing: -0.45px; }
+.report-header > p { font-size: 12px; color: #616161; line-height: 1.6; }
+.report-title { margin: 24px 0 7px; font-size: 34px; line-height: 1.25; font-weight: 600; letter-spacing: -1.1px; }
+.report-patient { margin-bottom: 20px; font-size: 14px; color: #616161; }
+.report-patient span { color: var(--color-ink); }
+.age-comparison { padding: 20px 18px 16px; border: 1px solid var(--color-line); border-radius: 12px; }
+.age-values { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
+.age-values > div + div { border-left: 1px solid #c7c7c7; }
+.age-values h2 { font-size: 18px; font-weight: 400; color: #4f4f4f; line-height: 1.5; }
+.age-values p { margin-top: 2px; font-size: 56px; font-weight: 600; letter-spacing: -2px; line-height: 1.15; }
+.age-scale { position: relative; height: 94px; margin: 18px 28px 10px; }
+.age-axis { position: absolute; top: 50px; width: 100%; height: 2px; background: #aaa; }
+.age-range { position: absolute; top: 45px; height: 12px; border-radius: 3px; background: #b7efcf; }
+.age-tick { position: absolute; top: 44px; transform: translateX(-50%); text-align: center; font-size: 15px; color: #666; }
+.age-tick > span { display: block; width: 1.5px; height: 14px; margin: 0 auto 5px; background: #aaa; }
+.age-marker { position: absolute; top: 0; height: 62px; }
+.marker-label { position: absolute; top: 0; display: block; padding: 4px 10px; border-radius: 20px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.label-left { transform: translateX(-85%); }
+.label-right { transform: translateX(-15%); }
+.marker-biological .marker-label { background: #defbe6; }
+.marker-chronological .marker-label { background: #ededed; }
+.marker-dot { position: absolute; top: 43px; left: -9px; width: 18px; height: 18px; border: 2px solid white; border-radius: 50%; }
+.marker-biological .marker-dot { background: #3ecf8e; }
+.marker-chronological .marker-dot { background: #929292; }
+.age-insight { border-radius: 7px; padding: 10px 14px; background: #f7f7f7; text-align: center; font-size: 16px; line-height: 1.5; }
+.age-insight strong { font-weight: 600; }
+.report-section { margin-top: 24px; }
+.report-section-heading { margin-bottom: 13px; font-size: 23px; font-weight: 600; line-height: 1.3; letter-spacing: -0.65px; }
+.biomarker-table-wrapper { overflow: hidden; border: 1px solid var(--color-line); border-radius: 12px; }
+.biomarker-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.4; text-align: left; }
+.biomarker-table thead { background: #f6f6f6; }
+.biomarker-table th, .biomarker-table td { padding: 8px 16px; border-bottom: 1px solid #e5e5e5; }
+.biomarker-table th { font-weight: 500; }
+.biomarker-table th:first-child { width: 24%; }
+.biomarker-table th:nth-child(2) { width: 28%; }
+.biomarker-table td:nth-child(2), .biomarker-table thead th:nth-child(2) { text-align: right; border-right: 1px solid #e5e5e5; }
+.biomarker-table tbody tr:nth-child(even) { background: #fafafa; }
+.biomarker-table tr:last-child > * { border-bottom: 0; }
+.doctor-notes { display: grid; gap: 10px; padding: 17px 20px; border: 1px solid #f7cf8c; border-radius: 12px; background: #fff8ed; font-size: 16px; line-height: 1.5; }
+.doctor-notes li, .doctor-notes.no-flags { display: flex; align-items: flex-start; gap: 15px; }
+.doctor-notes svg { flex-shrink: 0; margin-top: 1px; color: #a56800; }
+.doctor-notes.no-flags { border-color: #dfdfdf; background: #fafafa; }
+.doctor-notes.no-flags svg { color: #248254; }
+.report-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #c7c7c7; color: #666; font-size: 13px; line-height: 1.45; }
+.report-footer p + p { margin-top: 4px; }
+
+.page-enter { animation: page-enter 180ms ease-out both; }
+@keyframes page-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@media (min-width: 1280px) { .search-field { max-width: 280px; } }
+@media (max-width: 767px) {
+  .record-toolbar { margin-top: 24px; }
+  .record-tabs { width: 100%; justify-content: space-between; gap: 16px; }
+  .record-tab { font-size: 14px; }
+  .report-page { padding: 16px 12px 24px; }
+  .report-actions { gap: 8px; }
+  .report-actions .button { padding: 9px 12px; font-size: 14px; }
+  .report-sheet { padding: 22px 18px; }
+  .report-title { font-size: 28px; }
+  .clinic-name { font-size: 16px; }
+  .age-comparison { padding: 16px 10px; }
+  .age-values h2 { padding: 0 6px; font-size: 14px; }
+  .age-values p { margin-top: 7px; font-size: 42px; }
+  .age-scale { margin-inline: 18px; }
+  .age-insight { font-size: 14px; }
+  .report-section-heading { font-size: 21px; }
+  .biomarker-table { font-size: 13px; }
+  .biomarker-table th, .biomarker-table td { padding: 8px; }
+  .biomarker-table th:first-child { width: 26%; }
+  .biomarker-table th:nth-child(2) { width: 28%; }
+  .doctor-notes { padding: 14px; font-size: 14px; }
+}
+
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  html, body, #root { width: 100%; min-width: 0; margin: 0 !important; padding: 0 !important; background: white !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .no-print, .app-header, .skip-link { display: none !important; }
+  .page-enter { animation: none; transform: none; }
+  .report-page, .report-stack { display: block; margin: 0; padding: 0; background: white; }
+  .report-sheet { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; break-after: page; font-size: 12pt; }
+  .report-sheet:last-child { break-after: auto; }
+  .report-header { gap: 5px; padding-bottom: 10px; }
+  .clinic-name { font-size: 12pt; }
+  .report-header > p { font-size: 9pt; }
+  .report-title { margin-top: 17px; font-size: 23pt; }
+  .report-patient { margin-bottom: 14px; font-size: 12pt; }
+  .age-comparison { padding: 13px 14px 11px; }
+  .age-values h2 { font-size: 12pt; }
+  .age-values p { font-size: 36pt; }
+  .age-scale { height: 83px; margin-top: 9px; margin-bottom: 2px; }
+  .age-insight { font-size: 12pt; padding: 8px; }
+  .report-section { margin-top: 18px; }
+  .report-section-heading { margin-bottom: 9px; font-size: 16pt; }
+  .biomarker-table { font-size: 12pt; line-height: 1.3; }
+  .biomarker-table th, .biomarker-table td { padding: 6px 10px; }
+  .biomarker-table th:first-child { width: 25%; }
+  .biomarker-table th:nth-child(2) { width: 26%; }
+  .doctor-notes { gap: 6px; padding: 11px 14px; font-size: 12pt; line-height: 1.4; }
+  .report-footer { margin-top: 17px; padding-top: 10px; font-size: 10pt; }
+  .report-header, .age-comparison, .report-section, .report-footer, tr { break-inside: avoid; }
+}
